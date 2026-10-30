@@ -74,7 +74,9 @@ spec:
       topologySpreadConstraints:
         {{ tpl $.Values.global.topologySpreadConstraints . | nindent 6 | trim }}
       {{- end }}
+      {{- if $.Values.global.setHostname }}
       hostname: {{ $.Values.name }}
+      {{- end }}
       restartPolicy: {{ .Values.restartPolicy | default .Values.global.restartPolicy}}
 
 {{ include "socialnetwork.templates.baseHPA" . }}

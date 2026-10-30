@@ -1,0 +1,129 @@
+# Ponte Jaeger (Thrift/UDP) -> OTLP -> Tempo.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: otel-collector
+  namespace: observability
+---
+# Necessario para o processador k8sattributes enriquecer os spans.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: otel-collector-k8sattributes
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "namespaces", "nodes"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets", "deployments"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: otel-collector-k8sattributes
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: otel-collector-k8sattributes
+subjects:
+  - kind: ServiceAccount
+    name: otel-collector
+    namespace: observability
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-collector-config
+  namespace: observability
+data:
+  config.yaml: |
+    receivers:
+      jaeger:
+        protocols:
+          thrift_compact:          # clientes C++ e modulo nginx do DSB
+            endpoint: 0.0.0.0:6831
+            queue_size: 5000
+            workers: 20
+          thrift_http:
+            endpoint: 0.0.0.0:14268
+    processors:
+      # O receptor Jaeger via UDP nao informa o IP da conexao, e a tag "ip" do
+      # cliente C++ vem como 127.0.0.1, entao nao da para associar por IP.
+      # Mas o cliente envia host.name = hostname do pod = nome do pod (o chart
+      # nao fixa mais spec.hostname, ver global.setHostname). Montamos o par
+      # (k8s.pod.name, k8s.namespace.name) para o k8sattributes.
+      resource/pod:
+        attributes:
+          - key: k8s.pod.name
+            from_attribute: host.name
+            action: insert
+          - key: k8s.namespace.name
+            value: default            # namespace onde o social-network roda
+            action: insert
+      # Associa o span ao pod e adiciona k8s.pod.uid, k8s.node.name,
+      # k8s.deployment.name. O Korrel8r depende desses atributos (PodToTrace).
+      k8sattributes:
+        auth_type: serviceAccount
+        passthrough: false
+        pod_association:
+          - sources:
+              - from: resource_attribute
+                name: k8s.pod.name
+              - from: resource_attribute
+                name: k8s.namespace.name
+        extract:
+          metadata:
+            - k8s.pod.uid
+            - k8s.node.name
+            - k8s.deployment.name
+      batch: {}
+    exporters:
+      otlp/tempo:
+        endpoint: tempo.observability.svc.cluster.local:4317
+        tls:
+          insecure: true
+    service:
+      pipelines:
+        traces:
+          receivers: [jaeger]
+          processors: [resource/pod, k8sattributes, batch]
+          exporters: [otlp/tempo]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otel-collector
+  namespace: observability
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: otel-collector}
+  template:
+    metadata:
+      labels: {app: otel-collector}
+    spec:
+      serviceAccountName: otel-collector
+      containers:
+        - name: collector
+          image: otel/opentelemetry-collector-contrib:0.120.0
+          args: ["--config=/conf/config.yaml"]
+          ports:
+            - {name: jaeger-compact, containerPort: 6831, protocol: UDP}
+            - {name: jaeger-http, containerPort: 14268, protocol: TCP}
+          volumeMounts:
+            - {name: config, mountPath: /conf}
+      volumes:
+        - name: config
+          configMap: {name: otel-collector-config}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: otel-collector
+  namespace: observability
+spec:
+  selector: {app: otel-collector}
+  ports:
+    - {name: jaeger-compact, port: 6831, targetPort: 6831, protocol: UDP}
+    - {name: jaeger-http, port: 14268, targetPort: 14268, protocol: TCP}

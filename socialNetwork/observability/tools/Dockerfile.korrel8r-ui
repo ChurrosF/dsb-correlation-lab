@@ -1,0 +1,4 @@
+FROM ubuntu:22.04
+RUN apt-get update -y && apt-get install -y --no-install-recommends graphviz ca-certificates fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+COPY bin/korrel8rcli /usr/local/bin/korrel8rcli
+ENTRYPOINT ["korrel8rcli"]

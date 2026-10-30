@@ -1,0 +1,3 @@
+FROM golang:latest AS b
+ENV CGO_ENABLED=0 GOBIN=/out
+RUN go install github.com/korrel8r/client/cmd/korrel8rcli@latest

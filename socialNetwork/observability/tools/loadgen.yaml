@@ -1,0 +1,18 @@
+# Pod gerador de carga (wrk2) em namespace proprio. A imagem wrk2-local e
+# carregada manualmente no no do kind (ver comandos no README/explicacao).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: loadgen
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: loadgen
+  namespace: loadgen
+spec:
+  containers:
+    - name: wrk2
+      image: wrk2-local:latest
+      imagePullPolicy: Never
+      command: ["sleep", "infinity"]

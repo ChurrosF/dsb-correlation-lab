@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korrel8r
+  namespace: observability
+---
+# Domain k8s: leitura de recursos. Leitura ampla, apenas para laboratorio.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: korrel8r
+rules:
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["authentication.k8s.io"]
+    resources: ["tokenreviews"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: korrel8r
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: korrel8r
+subjects:
+  - kind: ServiceAccount
+    name: korrel8r
+    namespace: observability
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korrel8r-config
+  namespace: observability
+data:
+  korrel8r.yaml: |
+    stores:
+      - domain: k8s
+      # O domain "trace" so conhece a chave tempoStack. O cliente apenas chama
+      # <url>/api/search e <url>/api/traces/<id>, que o Tempo comum tambem serve.
+      - domain: trace
+        tempoStack: http://tempo.observability.svc.cluster.local:3200
+      - domain: metric
+        metric: http://prometheus.observability.svc.cluster.local:9090
+      - domain: log
+        loki: http://loki.observability.svc.cluster.local:3100
+        direct: true
+    tuning:
+      requestTimeout: 1m
+      sessionTimeout: 5m
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korrel8r
+  namespace: observability
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: korrel8r}
+  template:
+    metadata:
+      labels: {app: korrel8r}
+    spec:
+      serviceAccountName: korrel8r
+      containers:
+        - name: korrel8r
+          image: quay.io/korrel8r/korrel8r:latest
+          # ENTRYPOINT da imagem ja e "korrel8r web".
+          # --unsafe-shared-session: sem autenticacao, SO para laboratorio.
+          args:
+            - --http=:8080
+            - --config=/config/korrel8r.yaml
+            - --unsafe-shared-session
+            - --verbose=2
+          ports:
+            - {name: http, containerPort: 8080}
+          volumeMounts:
+            - {name: config, mountPath: /config}
+      volumes:
+        - name: config
+          configMap: {name: korrel8r-config}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korrel8r
+  namespace: observability
+spec:
+  selector: {app: korrel8r}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
