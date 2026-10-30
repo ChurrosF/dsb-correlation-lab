@@ -1013,7 +1013,8 @@ input[type="range"] {
   color: #334155;
   font-family: var(--font-mono);
   font-size: 10px;
-  word-break: break-all;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .links-row {
