@@ -54,12 +54,17 @@
       label: "Traces do namespace default",
       query: 'trace:span:{resource.k8s.namespace.name="default"}',
     },
+    {
+      label: "Fluxos de rede (netflow)",
+      query: 'netflow:network:{SrcK8S_Namespace="default"}',
+    },
   ];
 
   const GOAL_PRESETS = [
     "trace:span",
     "log:infrastructure",
     "metric:metric",
+    "netflow:network",
     "k8s:Pod.v1",
     "k8s:Event.v1",
   ];
@@ -731,6 +736,61 @@
     );
   }
 
+  function renderNetflowCard(object) {
+    const source = [
+      object.SrcK8S_Type,
+      object.SrcK8S_Namespace,
+      object.SrcK8S_Name,
+    ]
+      .filter(Boolean)
+      .join(" / ");
+    const destination = [
+      object.DstK8S_Type,
+      object.DstK8S_Namespace,
+      object.DstK8S_Name,
+    ]
+      .filter(Boolean)
+      .join(" / ");
+    const title = source && destination ? source + " → " + destination : "Fluxo";
+    const entries = [];
+    if (object.Proto) entries.push(["Protocolo", object.Proto]);
+    if (object.SrcPort != null) {
+      entries.push([
+        "Portas",
+        String(object.SrcPort) + " → " + String(object.DstPort || ""),
+      ]);
+    }
+    if (object.Bytes != null) entries.push(["Bytes", formatNumber(object.Bytes)]);
+    if (object.Packets != null) {
+      entries.push(["Pacotes", formatNumber(object.Packets)]);
+    }
+    if (object.SrcK8S_OwnerName) {
+      entries.push([
+        "Origem",
+        object.SrcK8S_OwnerType + " / " + object.SrcK8S_OwnerName,
+      ]);
+    }
+    if (object.DstK8S_OwnerName) {
+      entries.push([
+        "Destino",
+        object.DstK8S_OwnerType + " / " + object.DstK8S_OwnerName,
+      ]);
+    }
+    const link = grafanaLokiLink('{job="netflow"} | json | DstK8S_Name="' +
+      escapePromValue(object.DstK8S_Name || "") + '"');
+    return (
+      '<article class="object-card"><div class="object-head"><div class="object-title"><strong>' +
+      escapeHtml(title) +
+      "</strong><span>netflow</span></div></div>" +
+      '<div class="object-body">' +
+      kvGrid(entries) +
+      renderLinks([{ label: "Fluxos no Grafana", href: link }]) +
+      "</div>" +
+      rawJson(object) +
+      "</article>"
+    );
+  }
+
   function renderGenericCard(object) {
     return (
       '<article class="object-card"><div class="object-head"><div class="object-title"><strong>' +
@@ -746,6 +806,7 @@
     if (domain === "k8s") return renderK8sCard(object);
     if (domain === "metric") return renderMetricCard(object);
     if (domain === "trace") return renderTraceCard(object);
+    if (domain === "netflow") return renderNetflowCard(object);
     return renderGenericCard(object);
   }
 

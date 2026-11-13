@@ -45,9 +45,17 @@ data:
         tempoStack: http://tempo.observability.svc.cluster.local:3200
       - domain: metric
         metric: http://prometheus.observability.svc.cluster.local:9090
+      # Domain "alert": busca regras/instancias no endpoint /api/v1/rules do
+      # Prometheus. O campo aqui e "metrics" (plural), diferente do "metric".
+      - domain: alert
+        metrics: http://prometheus.observability.svc.cluster.local:9090
       - domain: log
         loki: http://loki.observability.svc.cluster.local:3100
         direct: true
+      # Domain "netflow": fluxos de rede entregues ao Loki pelo coletor
+      # netflow-collector. O filtro e feito pelo campo "loki" (Loki comum).
+      - domain: netflow
+        loki: http://loki.observability.svc.cluster.local:3100
     tuning:
       requestTimeout: 1m
       sessionTimeout: 5m

@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: netflow-collector
+  namespace: observability
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: netflow-collector
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services", "nodes"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: netflow-collector
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: netflow-collector
+subjects:
+  - kind: ServiceAccount
+    name: netflow-collector
+    namespace: observability
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netflow-collector
+  namespace: observability
+  labels: {app: netflow-collector}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: netflow-collector}
+  template:
+    metadata:
+      labels: {app: netflow-collector}
+    spec:
+      serviceAccountName: netflow-collector
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: collector
+          image: netflow-collector:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: LOKI_URL, value: "http://loki.observability.svc.cluster.local:3100/loki/api/v1/push"}
+            - {name: INTERVAL_SECONDS, value: "10"}
+            - {name: NETFLOW_NAMESPACES, value: "default,loadgen,observability"}
+            - {name: NETFLOW_EXCLUDED_PORTS, value: "53"}
+            - name: AGENT_IP
+              valueFrom:
+                fieldRef: {fieldPath: status.hostIP}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "test -r /proc/net/nf_conntrack"]
+            initialDelaySeconds: 10
+            periodSeconds: 30

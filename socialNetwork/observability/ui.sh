@@ -8,9 +8,10 @@
 #   bash socialNetwork/observability/ui.sh --no-wait    # nao espera rollouts
 #
 # URLs:
-#   UI visual:   http://localhost:8081
-#   Grafana:     http://localhost:3000  (admin/admin; leitura anonima habilitada)
-#   API Korrel8r http://localhost:9080
+#   UI visual:    http://localhost:8081
+#   Grafana:      http://localhost:3000  (admin/admin; leitura anonima habilitada)
+#   API Korrel8r: http://localhost:9080
+#   Alertmanager: http://localhost:9093
 set -euo pipefail
 
 OBS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -51,6 +52,7 @@ stop_all() {
   stop_forward grafana
   stop_forward korrel8r-graph
   stop_forward korrel8r
+  stop_forward alertmanager
 }
 
 if [[ "${STOP:-false}" == "true" ]]; then
@@ -118,14 +120,17 @@ docker rm -f korrel8r-ui >/dev/null 2>&1 || true
 start_forward grafana 3000 3000
 start_forward korrel8r-graph 8081 8080
 start_forward korrel8r 9080 8080
+start_forward alertmanager 9093 9093
 
 wait_for_port 3000 grafana || true
 wait_for_port 8081 korrel8r-graph || true
 wait_for_port 9080 korrel8r || true
+wait_for_port 9093 alertmanager || true
 
 echo
 echo "UI visual:    http://localhost:8081"
 echo "Grafana:      http://localhost:3000  (admin/admin; leitura anonima habilitada)"
 echo "API Korrel8r: http://localhost:9080"
+echo "Alertmanager: http://localhost:9093"
 echo
 echo "Parar: bash socialNetwork/observability/ui.sh --stop"

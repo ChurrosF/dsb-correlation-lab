@@ -119,6 +119,14 @@ data:
       scrape_interval: 15s
       evaluation_interval: 15s
 
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets: ["alertmanager.observability.svc.cluster.local:9093"]
+
+    rule_files:
+      - /etc/prometheus/alert_rules.yml
+
     scrape_configs:
       - job_name: prometheus
         static_configs:
@@ -144,6 +152,55 @@ data:
             regex: (.+)
             target_label: __metrics_path__
             replacement: /api/v1/nodes/${1}/proxy/metrics/cadvisor
+
+  alert_rules.yml: |
+    groups:
+      - name: kubernetes-general-alerts
+        rules:
+          - alert: PodNotReady
+            expr: kube_pod_status_ready{condition="true"} == 0
+            for: 1m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Pod {{ $labels.pod }} no namespace {{ $labels.namespace }} não está pronto"
+              description: "O pod {{ $labels.pod }} está com status Ready=false há mais de 1 minuto."
+
+          - alert: PodCrashLooping
+            expr: rate(kube_pod_container_status_restarts_total[5m]) * 60 > 1
+            for: 1m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Container {{ $labels.container }} no pod {{ $labels.pod }} reiniciando com frequência"
+              description: "Container reiniciou mais de 1 vez por minuto nos últimos 5 minutos."
+
+          - alert: PodOOMKilled
+            expr: kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+            for: 30s
+            labels:
+              severity: critical
+            annotations:
+              summary: "Container {{ $labels.container }} no pod {{ $labels.pod }} foi finalizado por OOM"
+              description: "O container foi finalizado pelo Linux OOM killer (limite de memória excedido)."
+
+          - alert: HighContainerCPUUsage
+            expr: (sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{container!=""}[2m])) / sum by (namespace, pod, container) (container_spec_cpu_quota{container!=""} / 100000)) > 0.90
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Alto uso de CPU no container {{ $labels.container }} (pod {{ $labels.pod }})"
+              description: "O container está consumindo mais de 90% do seu limite de CPU há 2 minutos."
+
+          - alert: HighContainerMemoryUsage
+            expr: (sum by (namespace, pod, container) (container_memory_working_set_bytes{container!=""}) / sum by (namespace, pod, container) (container_spec_memory_limit_bytes{container!=""} > 0)) > 0.90
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Alto uso de memória no container {{ $labels.container }} (pod {{ $labels.pod }})"
+              description: "O container está consumindo mais de 90% do limite de memória há 2 minutos."
 ---
 apiVersion: apps/v1
 kind: Deployment
