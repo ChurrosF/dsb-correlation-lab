@@ -59,7 +59,7 @@ data:
             from_attribute: host.name
             action: insert
           - key: k8s.namespace.name
-            value: default            # namespace onde o social-network roda
+            value: test-social-network # namespace padrao do AIOpsLab para o social-network
             action: insert
       # Associa o span ao pod e adiciona k8s.pod.uid, k8s.node.name,
       # k8s.deployment.name. O Korrel8r depende desses atributos (PodToTrace).

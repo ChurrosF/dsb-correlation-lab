@@ -1,0 +1,252 @@
+{
+  "experiment_id": "social_net_wrong_target_port-analysis-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_122755_268",
+  "timestamp": "2026-12-09T15:29:18.185285Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_wrong_target_port-analysis-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_wrong_target_port-analysis-1",
+    "scenario_group": "wrong_target_port",
+    "task_type": "analysis",
+    "app": "social-network",
+    "target_service": "text-service",
+    "fault_type": "WRONG_TARGET_PORT",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "BUDGET_EXHAUSTED",
+    "success": false,
+    "aiopslab_eval": {
+      "system_level_correct": false,
+      "fault_type_correct": false,
+      "success": false,
+      "TTA": 70.60112643241882,
+      "steps": 15,
+      "in_tokens": 23201,
+      "out_tokens": 754
+    },
+    "failure_reason": "MAX_STEPS (15 passos atingidos sem submit)"
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "log",
+      "trace"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 12.14,
+    "agent_duration_seconds": 70.77,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 4,
+    "max_queries": 10,
+    "prompt_tokens": 246612,
+    "completion_tokens": 9949,
+    "total_tokens": 256561,
+    "cost_usd": 0.054656,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 2605,
+      "completion_tokens": 61,
+      "timestamp": 1796830088.7457695
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40')\n```",
+      "thought": "",
+      "prompt_tokens": 4056,
+      "completion_tokens": 139,
+      "timestamp": 1796830089.9284391
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 5389,
+      "completion_tokens": 117,
+      "timestamp": 1796830091.2854228
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 5586,
+      "completion_tokens": 235,
+      "timestamp": 1796830093.0816402
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get networkchaos -o yaml 2>/dev/null | head -80; echo \"---\"; kubectl -n test-social-network get networkchaos"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get networkchaos -o yaml 2>/dev/null | head -80; echo \"---\"; kubectl -n test-social-network get networkchaos')\n```",
+      "thought": "",
+      "prompt_tokens": 9258,
+      "completion_tokens": 881,
+      "timestamp": 1796830101.0185983
+    },
+    {
+      "step": 6,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "trace:span:{resource.k8s.namespace.name=\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='trace:span:{resource.k8s.namespace.name=\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 9441,
+      "completion_tokens": 454,
+      "timestamp": 1796830104.0045476
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events | grep -v networkchaos | grep -v podnetworkchaos | head -40; echo \"=== deployments ===\"; kubectl -n test-social-network get deploy"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events | grep -v networkchaos | grep -v podnetworkchaos | head -40; echo \"=== deployments ===\"; kubectl -n test-social-network get deploy')\n```",
+      "thought": "",
+      "prompt_tokens": 14499,
+      "completion_tokens": 1342,
+      "timestamp": 1796830111.3192189
+    },
+    {
+      "step": 8,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 16856,
+      "completion_tokens": 1423,
+      "timestamp": 1796830118.9154615
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod text-service-cdc986b98-5smsh | tail -40; echo \"=== logs ===\"; kubectl -n test-social-network logs text-service-cdc986b98-5smsh --tail=30"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod text-service-cdc986b98-5smsh | tail -40; echo \"=== logs ===\"; kubectl -n test-social-network logs text-service-cdc986b98-5smsh --tail=30')\n```",
+      "thought": "",
+      "prompt_tokens": 20947,
+      "completion_tokens": 992,
+      "timestamp": 1796830124.4615314
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get configmap text-service -o yaml; echo \"=== compose-post config ===\"; kubectl -n test-social-network get configmap compose-post-service -o yaml 2>/dev/null | head -60"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get configmap text-service -o yaml; echo \"=== compose-post config ===\"; kubectl -n test-social-network get configmap compose-post-service -o yaml 2>/dev/null | head -60')\n```",
+      "thought": "",
+      "prompt_tokens": 21785,
+      "completion_tokens": 1073,
+      "timestamp": 1796830129.9506764
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "date; echo \"=== recent text-service logs ===\"; kubectl -n test-social-network logs text-service-cdc986b98-5smsh --tail=5 --timestamps; echo \"=== compose-post recent ===\"; kubectl -n test-social-network logs compose-post-service-54c7b7fd4f-n9qpw --tail=10 --timestamps; echo \"=== nginx recent ===\"; kubectl -n test-social-network logs nginx-thrift-74b5d694db-h2jv2 --tail=10 --timestamps"
+      },
+      "rendered_action": "```\nexec_shell('date; echo \"=== recent text-service logs ===\"; kubectl -n test-social-network logs text-service-cdc986b98-5smsh --tail=5 --timestamps; echo \"=== compose-post recent ===\"; kubectl -n test-social-network logs compose-post-service-54c7b7fd4f-n9qpw --tail=10 --timestamps; echo \"=== nginx recent ===\"; kubectl -n test-social-network logs nginx-thrift-74b5d694db-h2jv2 --tail=10 --timestamps')\n```",
+      "thought": "",
+      "prompt_tokens": 24968,
+      "completion_tokens": 1589,
+      "timestamp": 1796830141.726446
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- sh -c 'ps aux; echo \"=== netstat ===\"; netstat -tlnp 2>/dev/null || ss -tlnp 2>/dev/null; echo \"=== ulimit ===\"; ulimit -n' 2>&1 | head -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- sh -c \\'ps aux; echo \"=== netstat ===\"; netstat -tlnp 2>/dev/null || ss -tlnp 2>/dev/null; echo \"=== ulimit ===\"; ulimit -n\\' 2>&1 | head -40')\n```",
+      "thought": "",
+      "prompt_tokens": 27027,
+      "completion_tokens": 258,
+      "timestamp": 1796830143.7808468
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- sh -c 'cat /proc/net/tcp; echo \"=== tcp6 ===\"; cat /proc/net/tcp6; echo \"=== fd count ===\"; ls /proc/1/fd | wc -l' 2>&1 | head -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- sh -c \\'cat /proc/net/tcp; echo \"=== tcp6 ===\"; cat /proc/net/tcp6; echo \"=== fd count ===\"; ls /proc/1/fd | wc -l\\' 2>&1 | head -40')\n```",
+      "thought": "",
+      "prompt_tokens": 27392,
+      "completion_tokens": 273,
+      "timestamp": 1796830145.8956273
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get svc text-service -o yaml; echo \"=== endpoints ===\"; kubectl -n test-social-network get endpoints text-service -o yaml; echo \"=== endpointslices ===\"; kubectl -n test-social-network get endpointslices -l kubernetes.io/service-name=text-service -o yaml 2>/dev/null | head -60"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get svc text-service -o yaml; echo \"=== endpoints ===\"; kubectl -n test-social-network get endpoints text-service -o yaml; echo \"=== endpointslices ===\"; kubectl -n test-social-network get endpointslices -l kubernetes.io/service-name=text-service -o yaml 2>/dev/null | head -60')\n```",
+      "thought": "",
+      "prompt_tokens": 27856,
+      "completion_tokens": 716,
+      "timestamp": 1796830155.2320392
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get svc -o custom-columns='NAME:.metadata.name,PORT:.spec.ports[*].port,TARGETPORT:.spec.ports[*].targetPort'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network get svc -o custom-columns='NAME:.metadata.name,PORT:.spec.ports[*].port,TARGETPORT:.spec.ports[*].targetPort'\")\n```",
+      "thought": "",
+      "prompt_tokens": 28947,
+      "completion_tokens": 396,
+      "timestamp": 1796830157.8923175
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "pilot": true,
+  "resume": true,
+  "models": [
+    "nvidia/nemotron-3.5-super-vl",
+    "deepseek/deepseek-v4.1-flash"
+  ],
+  "scenarios": [
+    "tls_required",
+    "wrong_target_port",
+    "missing_node",
+    "network_delay",
+    "missing_configmap_key"
+  ],
+  "tasks": [
+    "localization",
+    "analysis",
+    "mitigation"
+  ],
+  "repetitions": 1,
+  "param_points": [
+    {
+      "window_seconds": 300,
+      "object_limit": 25,
+      "depth": 3,
+      "exploration_mode": "both",
+      "factor": "baseline"
+    }
+  ],
+  "total_planned_runs": 30,
+  "already_completed": 0,
+  "started_at": "2026-12-09T14:26:04Z",
+  "finished_at": "2026-12-09T15:03:14Z",
+  "new_runs_executed": 24,
+  "runs_skipped_resume": 0,
+  "runs_failed_exception": 6
+}

@@ -1,0 +1,247 @@
+{
+  "experiment_id": "social_net_pod_crashloop-mitigation-1_nvidia-nemotron-3.5-lightning_limit20_20261127_133706_789",
+  "timestamp": "2026-11-27T16:37:51.205371Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 20,
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network"
+  },
+  "problem": {
+    "id": "social_net_pod_crashloop-mitigation-1",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "user-service",
+    "fault_type": "POD_CRASHLOOP",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "success": true,
+      "TTM": 31.473209142684937,
+      "steps": 15,
+      "in_tokens": 6635,
+      "out_tokens": 425
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 12.42,
+    "agent_duration_seconds": 31.99,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": 31.47
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 2,
+    "max_queries": 10,
+    "prompt_tokens": 152800,
+    "completion_tokens": 2190,
+    "total_tokens": 154990,
+    "cost_usd": 0.015937,
+    "token_efficiency_ratio": 0.0645
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}",
+        "depth": 2
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}', depth=2)\n```",
+      "thought": "",
+      "prompt_tokens": 2336,
+      "completion_tokens": 97,
+      "timestamp": 1795797439.8444295
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}",
+        "depth": 1
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='alert:alert:{\"namespace\":\"test-social-network\"}', depth=1)\n```",
+      "thought": "",
+      "prompt_tokens": 7067,
+      "completion_tokens": 136,
+      "timestamp": 1795797442.8566968
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods --no-headers 2>&1 | head -30"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods --no-headers 2>&1 | head -30')\n```",
+      "thought": "",
+      "prompt_tokens": 7276,
+      "completion_tokens": 115,
+      "timestamp": 1795797443.841001
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe deployment user-service 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe deployment user-service 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 8426,
+      "completion_tokens": 83,
+      "timestamp": 1795797444.6845236
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l app=user-service -o wide 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l app=user-service -o wide 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 9470,
+      "completion_tokens": 138,
+      "timestamp": 1795797446.3765
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.metadata.creationTimestamp | tail -30 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.metadata.creationTimestamp | tail -30 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 9753,
+      "completion_tokens": 161,
+      "timestamp": 1795797447.7473063
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network logs user-service-647f68677c-gnms4 2>&1 | head -20"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network logs user-service-647f68677c-gnms4 2>&1 | head -20')\n```",
+      "thought": "The user-service is in a crash loop - the container has an intentional fault-injection command that causes it to exit with error 1. Let me investigate further and check if there are other anomalies.\n",
+      "prompt_tokens": 11288,
+      "completion_tokens": 512,
+      "timestamp": 1795797449.8511298
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods --no-headers 2>&1 | grep -v \"Running\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods --no-headers 2>&1 | grep -v \"Running\"')\n```",
+      "thought": "",
+      "prompt_tokens": 11475,
+      "completion_tokens": 126,
+      "timestamp": 1795797451.556707
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network rollout history deployment/user-service 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network rollout history deployment/user-service 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 11673,
+      "completion_tokens": 156,
+      "timestamp": 1795797452.5912266
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network rollout undo deployment/user-service 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network rollout undo deployment/user-service 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 11891,
+      "completion_tokens": 217,
+      "timestamp": 1795797453.5967097
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l app=user-service 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l app=user-service 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 12019,
+      "completion_tokens": 65,
+      "timestamp": 1795797454.424249
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "sleep 10 && kubectl -n test-social-network get pods -l app=user-service 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('sleep 10 && kubectl -n test-social-network get pods -l app=user-service 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 12256,
+      "completion_tokens": 84,
+      "timestamp": 1795797455.3006382
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l app=user-service 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l app=user-service 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 12466,
+      "completion_tokens": 91,
+      "timestamp": 1795797468.392719
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deployment user-service -o jsonpath='{.status.conditions[?(@.type==\"Available\")].status}' 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deployment user-service -o jsonpath=\\'{.status.conditions[?(@.type==\"Available\")].status}\\' 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 12632,
+      "completion_tokens": 96,
+      "timestamp": 1795797469.561724
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods --no-headers 2>&1 | grep -v \"Running\" | head -5"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods --no-headers 2>&1 | grep -v \"Running\" | head -5')\n```",
+      "thought": "",
+      "prompt_tokens": 12772,
+      "completion_tokens": 113,
+      "timestamp": 1795797470.500238
+    }
+  ]
+}

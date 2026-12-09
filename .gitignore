@@ -1,11 +1,19 @@
-.vscode
-.vs
+# Segredos e ambientes locais
+.env
+.venv/
+venv/
 
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+
+# IDE / OS
+.vscode/
+.vs/
 .DS_Store
-
-bin
-build
-
-wrk2/wrk
-wrk2/*.[oa]
-wrk2/obj/

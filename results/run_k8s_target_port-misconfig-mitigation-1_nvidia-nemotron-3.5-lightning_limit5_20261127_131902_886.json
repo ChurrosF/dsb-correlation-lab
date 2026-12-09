@@ -1,0 +1,246 @@
+{
+  "experiment_id": "k8s_target_port-misconfig-mitigation-1_nvidia-nemotron-3.5-lightning_limit5_20261127_131902_886",
+  "timestamp": "2026-11-27T16:21:41.060557Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 5,
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network"
+  },
+  "problem": {
+    "id": "k8s_target_port-misconfig-mitigation-1",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "social-network",
+    "fault_type": "K8S_TARGET_PORT",
+    "source": "aiopslab"
+  },
+  "outcome": {
+    "status": "BUDGET_EXHAUSTED",
+    "success": false,
+    "aiopslab_eval": {
+      "TTM": 20.568949222564697,
+      "steps": 15,
+      "in_tokens": 16326,
+      "out_tokens": 325,
+      "success": false
+    },
+    "failure_reason": "MAX_STEPS (15 passos atingidos sem submit)"
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 135.81,
+    "agent_duration_seconds": 22.36,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 3,
+    "max_queries": 10,
+    "prompt_tokens": 237030,
+    "completion_tokens": 2990,
+    "total_tokens": 240020,
+    "cost_usd": 0.0246,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}",
+        "depth": 2
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}', depth=2)\n```",
+      "thought": "",
+      "prompt_tokens": 2352,
+      "completion_tokens": 259,
+      "timestamp": 1795796480.0479898
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods')\n```",
+      "thought": "",
+      "prompt_tokens": 7216,
+      "completion_tokens": 132,
+      "timestamp": 1795796481.751271
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 8323,
+      "completion_tokens": 68,
+      "timestamp": 1795796482.8773437
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod media-frontend-789cd678b-bjtx6"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod media-frontend-789cd678b-bjtx6')\n```",
+      "thought": "Encontrei um alerta crítico: **PodNotReady** para o pod `media-frontend-789cd678b-bjtx6`. Vamos investigar esse serviço e seu estado.\n",
+      "prompt_tokens": 8877,
+      "completion_tokens": 137,
+      "timestamp": 1795796483.913514
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network rollout status deployment/media-frontend"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network rollout status deployment/media-frontend')\n```",
+      "thought": "",
+      "prompt_tokens": 10816,
+      "completion_tokens": 103,
+      "timestamp": 1795796485.3594677
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get configmap media-frontend -o yaml"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get configmap media-frontend -o yaml')\n```",
+      "thought": "",
+      "prompt_tokens": 10945,
+      "completion_tokens": 206,
+      "timestamp": 1795796486.8287323
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deployment media-frontend"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deployment media-frontend')\n```",
+      "thought": "",
+      "prompt_tokens": 15248,
+      "completion_tokens": 167,
+      "timestamp": 1795796487.8978071
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe node social-network-control-plane"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe node social-network-control-plane')\n```",
+      "thought": "",
+      "prompt_tokens": 15404,
+      "completion_tokens": 124,
+      "timestamp": 1795796488.7688422
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network logs pod media-frontend-789cd678b-bjtx6"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network logs pod media-frontend-789cd678b-bjtx6')\n```",
+      "thought": "",
+      "prompt_tokens": 21384,
+      "completion_tokens": 506,
+      "timestamp": 1795796490.5176346
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network logs media-frontend-789cd678b-bjtx6"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network logs media-frontend-789cd678b-bjtx6')\n```",
+      "thought": "",
+      "prompt_tokens": 21542,
+      "completion_tokens": 72,
+      "timestamp": 1795796491.3125186
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.metadata.creationTimestamp | tail -30"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.metadata.creationTimestamp | tail -30')\n```",
+      "thought": "",
+      "prompt_tokens": 21691,
+      "completion_tokens": 187,
+      "timestamp": 1795796492.2402337
+    },
+    {
+      "step": 12,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 23068,
+      "completion_tokens": 445,
+      "timestamp": 1795796493.7327871
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods | grep media-frontend"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods | grep media-frontend')\n```",
+      "thought": "",
+      "prompt_tokens": 23246,
+      "completion_tokens": 85,
+      "timestamp": 1795796494.585195
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get ingress"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get ingress')\n```",
+      "thought": "",
+      "prompt_tokens": 23398,
+      "completion_tokens": 203,
+      "timestamp": 1795796497.6621525
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get svc"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get svc')\n```",
+      "thought": "",
+      "prompt_tokens": 23520,
+      "completion_tokens": 296,
+      "timestamp": 1795796499.235296
+    }
+  ]
+}

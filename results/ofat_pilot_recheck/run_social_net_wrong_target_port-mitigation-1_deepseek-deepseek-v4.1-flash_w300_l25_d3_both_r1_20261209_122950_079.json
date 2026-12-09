@@ -1,0 +1,249 @@
+{
+  "experiment_id": "social_net_wrong_target_port-mitigation-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_122950_079",
+  "timestamp": "2026-12-09T15:31:22.082620Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_wrong_target_port-mitigation-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_wrong_target_port-mitigation-1",
+    "scenario_group": "wrong_target_port",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "text-service",
+    "fault_type": "WRONG_TARGET_PORT",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "success": true,
+      "TTM": 75.76537871360779,
+      "steps": 15,
+      "in_tokens": 9734,
+      "out_tokens": 1234
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "alert",
+      "log"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 15.84,
+    "agent_duration_seconds": 76.16,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": 75.77
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 2,
+    "max_queries": 10,
+    "prompt_tokens": 157402,
+    "completion_tokens": 3769,
+    "total_tokens": 161171,
+    "cost_usd": 0.033181,
+    "token_efficiency_ratio": 0.062
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide; echo \"---\"; kubectl -n test-social-network get deployments"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide; echo \"---\"; kubectl -n test-social-network get deployments')\n```",
+      "thought": "",
+      "prompt_tokens": 2319,
+      "completion_tokens": 86,
+      "timestamp": 1796830207.0896938
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 4271,
+      "completion_tokens": 131,
+      "timestamp": 1796830209.6567597
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 4468,
+      "completion_tokens": 97,
+      "timestamp": 1796830210.9167843
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod text-service-cdc986b98-5smsh | tail -40; echo \"=== SVC ===\"; kubectl -n test-social-network get svc text-service -o yaml; echo \"=== LOGS ===\"; kubectl -n test-social-network logs text-service-cdc986b98-5smsh --tail=30"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod text-service-cdc986b98-5smsh | tail -40; echo \"=== SVC ===\"; kubectl -n test-social-network get svc text-service -o yaml; echo \"=== LOGS ===\"; kubectl -n test-social-network logs text-service-cdc986b98-5smsh --tail=30')\n```",
+      "thought": "",
+      "prompt_tokens": 8560,
+      "completion_tokens": 193,
+      "timestamp": 1796830212.6747434
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get endpoints text-service -o yaml; echo \"=== pod ip ===\"; kubectl -n test-social-network get pod text-service-cdc986b98-5smsh -o jsonpath='{.status.podIP}{\"\\n\"}'; echo \"=== check listening ===\"; kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- sh -c \"netstat -tlnp 2>/dev/null || ss -tlnp 2>/dev/null || cat /proc/net/tcp\" ; echo \"=== ps ===\"; kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- ps aux 2>/dev/null | head"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get endpoints text-service -o yaml; echo \"=== pod ip ===\"; kubectl -n test-social-network get pod text-service-cdc986b98-5smsh -o jsonpath=\\'{.status.podIP}{\"\\\\n\"}\\'; echo \"=== check listening ===\"; kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- sh -c \"netstat -tlnp 2>/dev/null || ss -tlnp 2>/dev/null || cat /proc/net/tcp\" ; echo \"=== ps ===\"; kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- ps aux 2>/dev/null | head')\n```",
+      "thought": "",
+      "prompt_tokens": 9689,
+      "completion_tokens": 421,
+      "timestamp": 1796830215.7172577
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy text-service -o yaml | sed -n '1,200p'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network get deploy text-service -o yaml | sed -n '1,200p'\")\n```",
+      "thought": "",
+      "prompt_tokens": 10555,
+      "completion_tokens": 323,
+      "timestamp": 1796830218.4187784
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get svc -o custom-columns='NAME:.metadata.name,PORT:.spec.ports[*].port,TARGET:.spec.ports[*].targetPort,RV:.metadata.resourceVersion'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network get svc -o custom-columns='NAME:.metadata.name,PORT:.spec.ports[*].port,TARGET:.spec.ports[*].targetPort,RV:.metadata.resourceVersion'\")\n```",
+      "thought": "",
+      "prompt_tokens": 11459,
+      "completion_tokens": 394,
+      "timestamp": 1796830220.9953444
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network patch svc text-service --type=json -p='[{\"op\":\"replace\",\"path\":\"/spec/ports/0/targetPort\",\"value\":9090}]'; echo \"---\"; kubectl -n test-social-network get svc text-service -o jsonpath='{.spec.ports[0].targetPort}{\"\\n\"}'; kubectl -n test-social-network get endpoints text-service -o jsonpath='{.subsets[0].ports[0].port}{\"\\n\"}'"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network patch svc text-service --type=json -p=\\'[{\"op\":\"replace\",\"path\":\"/spec/ports/0/targetPort\",\"value\":9090}]\\'; echo \"---\"; kubectl -n test-social-network get svc text-service -o jsonpath=\\'{.spec.ports[0].targetPort}{\"\\\\n\"}\\'; kubectl -n test-social-network get endpoints text-service -o jsonpath=\\'{.subsets[0].ports[0].port}{\"\\\\n\"}\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 12047,
+      "completion_tokens": 214,
+      "timestamp": 1796830222.6738698
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "cat > /tmp/patch.json <<'EOF'\n{\"spec\":{\"ports\":[{\"name\":\"9090\",\"port\":9090,\"targetPort\":9090,\"protocol\":\"TCP\"}]}}\nEOF\nkubectl -n test-social-network patch svc text-service --type=merge --patch-file /tmp/patch.json"
+      },
+      "rendered_action": "```\nexec_shell('cat > /tmp/patch.json <<\\'EOF\\'\\n{\"spec\":{\"ports\":[{\"name\":\"9090\",\"port\":9090,\"targetPort\":9090,\"protocol\":\"TCP\"}]}}\\nEOF\\nkubectl -n test-social-network patch svc text-service --type=merge --patch-file /tmp/patch.json')\n```",
+      "thought": "",
+      "prompt_tokens": 12283,
+      "completion_tokens": 362,
+      "timestamp": 1796830224.890635
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network patch svc text-service -p \"{\\\"spec\\\":{\\\"ports\\\":[{\\\"name\\\":\\\"9090\\\",\\\"port\\\":9090,\\\"targetPort\\\":9090,\\\"protocol\\\":\\\"TCP\\\"}]}}\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network patch svc text-service -p \"{\\\\\"spec\\\\\":{\\\\\"ports\\\\\":[{\\\\\"name\\\\\":\\\\\"9090\\\\\",\\\\\"port\\\\\":9090,\\\\\"targetPort\\\\\":9090,\\\\\"protocol\\\\\":\\\\\"TCP\\\\\"}]}}\"')\n```",
+      "thought": "",
+      "prompt_tokens": 12481,
+      "completion_tokens": 227,
+      "timestamp": 1796830226.6005242
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get endpoints text-service -o jsonpath='{.subsets[0].ports[0].port}{\"\\n\"}'; echo \"=== test from compose-post ===\"; kubectl -n test-social-network exec compose-post-service-54c7b7fd4f-n9qpw -- sh -c \"timeout 3 bash -c 'echo > /dev/tcp/text-service/9090' && echo TCP_OK || echo TCP_FAIL\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get endpoints text-service -o jsonpath=\\'{.subsets[0].ports[0].port}{\"\\\\n\"}\\'; echo \"=== test from compose-post ===\"; kubectl -n test-social-network exec compose-post-service-54c7b7fd4f-n9qpw -- sh -c \"timeout 3 bash -c \\'echo > /dev/tcp/text-service/9090\\' && echo TCP_OK || echo TCP_FAIL\"')\n```",
+      "thought": "",
+      "prompt_tokens": 12644,
+      "completion_tokens": 163,
+      "timestamp": 1796830228.318642
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "sleep 20; echo \"=== nginx-thrift recent ===\"; kubectl -n test-social-network logs nginx-thrift-74b5d694db-h2jv2 --tail=8; echo \"=== compose-post recent ===\"; kubectl -n test-social-network logs compose-post-service-54c7b7fd4f-n9qpw --tail=8; echo \"=== text-service recent ===\"; kubectl -n test-social-network logs text-service-cdc986b98-5smsh --tail=8"
+      },
+      "rendered_action": "```\nexec_shell('sleep 20; echo \"=== nginx-thrift recent ===\"; kubectl -n test-social-network logs nginx-thrift-74b5d694db-h2jv2 --tail=8; echo \"=== compose-post recent ===\"; kubectl -n test-social-network logs compose-post-service-54c7b7fd4f-n9qpw --tail=8; echo \"=== text-service recent ===\"; kubectl -n test-social-network logs text-service-cdc986b98-5smsh --tail=8')\n```",
+      "thought": "",
+      "prompt_tokens": 12890,
+      "completion_tokens": 208,
+      "timestamp": 1796830231.5255418
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "date -u; echo \"=== fresh nginx ===\"; kubectl -n test-social-network logs nginx-thrift-74b5d694db-h2jv2 --since=15s --tail=5; echo \"=== fresh compose ===\"; kubectl -n test-social-network logs compose-post-service-54c7b7fd4f-n9qpw --since=15s --tail=5; echo \"=== direct pod test ===\"; kubectl -n test-social-network exec compose-post-service-54c7b7fd4f-n9qpw -- sh -c \"timeout 3 bash -c 'echo > /dev/tcp/10.244.0.112/9090' && echo POD_TCP_OK || echo POD_TCP_FAIL\""
+      },
+      "rendered_action": "```\nexec_shell('date -u; echo \"=== fresh nginx ===\"; kubectl -n test-social-network logs nginx-thrift-74b5d694db-h2jv2 --since=15s --tail=5; echo \"=== fresh compose ===\"; kubectl -n test-social-network logs compose-post-service-54c7b7fd4f-n9qpw --since=15s --tail=5; echo \"=== direct pod test ===\"; kubectl -n test-social-network exec compose-post-service-54c7b7fd4f-n9qpw -- sh -c \"timeout 3 bash -c \\'echo > /dev/tcp/10.244.0.112/9090\\' && echo POD_TCP_OK || echo POD_TCP_FAIL\"')\n```",
+      "thought": "",
+      "prompt_tokens": 14278,
+      "completion_tokens": 526,
+      "timestamp": 1796830257.7171557
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "sleep 15; echo \"=== errors last 30s ===\"; kubectl -n test-social-network logs nginx-thrift-74b5d694db-h2jv2 --since=30s --tail=5; kubectl -n test-social-network logs compose-post-service-54c7b7fd4f-n9qpw --since=30s --tail=5; echo \"=== pods ===\"; kubectl -n test-social-network get pods | grep -E 'text-service|compose-post|nginx'"
+      },
+      "rendered_action": "```\nexec_shell('sleep 15; echo \"=== errors last 30s ===\"; kubectl -n test-social-network logs nginx-thrift-74b5d694db-h2jv2 --since=30s --tail=5; kubectl -n test-social-network logs compose-post-service-54c7b7fd4f-n9qpw --since=30s --tail=5; echo \"=== pods ===\"; kubectl -n test-social-network get pods | grep -E \\'text-service|compose-post|nginx\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 14610,
+      "completion_tokens": 230,
+      "timestamp": 1796830261.797658
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "sleep 15; kubectl -n test-social-network logs nginx-thrift-74b5d694db-h2jv2 --since=30s --tail=5; echo \"=== compose ===\"; kubectl -n test-social-network logs compose-post-service-54c7b7fd4f-n9qpw --since=30s --tail=5"
+      },
+      "rendered_action": "```\nexec_shell('sleep 15; kubectl -n test-social-network logs nginx-thrift-74b5d694db-h2jv2 --since=30s --tail=5; echo \"=== compose ===\"; kubectl -n test-social-network logs compose-post-service-54c7b7fd4f-n9qpw --since=30s --tail=5')\n```",
+      "thought": "",
+      "prompt_tokens": 14848,
+      "completion_tokens": 194,
+      "timestamp": 1796830263.3895457
+    }
+  ]
+}

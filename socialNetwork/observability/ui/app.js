@@ -3,7 +3,7 @@
 
   const API_BASE = "api/v1alpha1";
   const DEFAULT_QUERY =
-    'k8s:Deployment.v1.apps:{"namespace":"default","name":"user-service"}';
+    'k8s:Deployment.v1.apps:{"namespace":"test-social-network","name":"user-service"}';
   const DEFAULT_GOALS = ["trace:span", "log:infrastructure"];
   const SINCE_MS = {
     "15m": 15 * 60 * 1000,
@@ -29,34 +29,34 @@
     {
       label: "Deployment user-service",
       query:
-        'k8s:Deployment.v1.apps:{"namespace":"default","name":"user-service"}',
+        'k8s:Deployment.v1.apps:{"namespace":"test-social-network","name":"user-service"}',
     },
     {
       label: "Pod user-service",
       query:
-        'k8s:Pod.v1:{"namespace":"default","labels":{"service":"user-service"}}',
+        'k8s:Pod.v1:{"namespace":"test-social-network","labels":{"service":"user-service"}}',
     },
     {
       label: "Deployment nginx-thrift",
       query:
-        'k8s:Deployment.v1.apps:{"namespace":"default","name":"nginx-thrift"}',
+        'k8s:Deployment.v1.apps:{"namespace":"test-social-network","name":"nginx-thrift"}',
     },
     {
       label: "Logs user-service",
       query:
-        'log:infrastructure:{"namespace":"default","labels":{"service":"user-service"}}',
+        'log:infrastructure:{"namespace":"test-social-network","labels":{"service":"user-service"}}',
     },
     {
       label: "Métricas user-service",
-      query: 'metric:metric:{namespace="default",deployment="user-service"}',
+      query: 'metric:metric:{namespace="test-social-network",deployment="user-service"}',
     },
     {
-      label: "Traces do namespace default",
-      query: 'trace:span:{resource.k8s.namespace.name="default"}',
+      label: "Traces do namespace test-social-network",
+      query: 'trace:span:{resource.k8s.namespace.name="test-social-network"}',
     },
     {
       label: "Fluxos de rede (netflow)",
-      query: 'netflow:network:{SrcK8S_Namespace="default"}',
+      query: 'netflow:network:{SrcK8S_Namespace="test-social-network"}',
     },
   ];
 

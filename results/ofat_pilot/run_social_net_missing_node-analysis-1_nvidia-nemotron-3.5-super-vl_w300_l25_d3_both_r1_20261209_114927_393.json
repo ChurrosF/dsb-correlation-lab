@@ -1,0 +1,121 @@
+{
+  "experiment_id": "social_net_missing_node-analysis-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_114927_393",
+  "timestamp": "2026-12-09T14:49:49.466921Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_missing_node-analysis-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_missing_node-analysis-1",
+    "scenario_group": "missing_node",
+    "task_type": "analysis",
+    "app": "social-network",
+    "target_service": "user-service",
+    "fault_type": "MISSING_NODE",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "FAILED",
+    "success": false,
+    "aiopslab_eval": {
+      "system_level_correct": false,
+      "fault_type_correct": false,
+      "success": false,
+      "TTA": 8.670660972595215,
+      "steps": 4,
+      "in_tokens": 7892,
+      "out_tokens": 99
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log"
+    ],
+    "submitted_answer": "{\"system_level\": \"Operating System\", \"fault_type\": \"Misconfiguration\"}"
+  },
+  "timings": {
+    "setup_seconds": 13.11,
+    "agent_duration_seconds": 8.95,
+    "ttd_seconds": null,
+    "ttrc_seconds": 8.67,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 4,
+    "max_steps": 15,
+    "queries_used": 3,
+    "max_queries": 10,
+    "prompt_tokens": 26151,
+    "completion_tokens": 903,
+    "total_tokens": 27054,
+    "cost_usd": 0.004374,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 2694,
+      "completion_tokens": 207,
+      "timestamp": 1796827781.685379
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Event.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 2893,
+      "completion_tokens": 71,
+      "timestamp": 1796827783.1209056
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"home-timeline-redis\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"home-timeline-redis\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 8148,
+      "completion_tokens": 415,
+      "timestamp": 1796827785.2567441
+    },
+    {
+      "step": 4,
+      "action": "submit",
+      "arguments": {
+        "system_level": "Operating System",
+        "fault_type": "Misconfiguration"
+      },
+      "rendered_action": "```\nsubmit({'system_level': 'Operating System', 'fault_type': 'Misconfiguration'})\n```",
+      "thought": "",
+      "prompt_tokens": 12416,
+      "completion_tokens": 210,
+      "timestamp": 1796827789.1831293
+    }
+  ]
+}

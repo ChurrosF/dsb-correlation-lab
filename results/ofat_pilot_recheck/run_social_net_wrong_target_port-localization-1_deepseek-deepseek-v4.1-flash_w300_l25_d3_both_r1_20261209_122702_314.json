@@ -1,0 +1,143 @@
+{
+  "experiment_id": "social_net_wrong_target_port-localization-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_122702_314",
+  "timestamp": "2026-12-09T15:27:26.954909Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_wrong_target_port-localization-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_wrong_target_port-localization-1",
+    "scenario_group": "wrong_target_port",
+    "task_type": "localization",
+    "app": "social-network",
+    "target_service": "text-service",
+    "fault_type": "WRONG_TARGET_PORT",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "Localization Accuracy": 100.0,
+      "is_subset": true,
+      "success": true,
+      "TTL": 9.388651132583618,
+      "steps": 6,
+      "in_tokens": 5971,
+      "out_tokens": 136
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "alert",
+      "log"
+    ],
+    "submitted_answer": "text-service"
+  },
+  "timings": {
+    "setup_seconds": 15.06,
+    "agent_duration_seconds": 9.58,
+    "ttd_seconds": null,
+    "ttrc_seconds": 9.39,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 6,
+    "max_steps": 15,
+    "queries_used": 2,
+    "max_queries": 10,
+    "prompt_tokens": 31858,
+    "completion_tokens": 943,
+    "total_tokens": 32801,
+    "cost_usd": 0.006835,
+    "token_efficiency_ratio": 0.3049
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "Vou iniciar investigando o estado dos pods no namespace.\n\n",
+      "prompt_tokens": 2419,
+      "completion_tokens": 82,
+      "timestamp": 1796830038.4504008
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40')\n```",
+      "thought": "All pods Running, but `user-service` (34m) and `user-mention-service` (25m) are younger than the rest (47m), suggesting recent restarts. Let me check events and alerts.\n\n",
+      "prompt_tokens": 3879,
+      "completion_tokens": 233,
+      "timestamp": 1796830040.191513
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "Clear signal: a NetworkChaos experiment `aiopslab-delay-text-service` targeted pod `text-service`. Let me confirm via alerts and correlation.\n\n",
+      "prompt_tokens": 5224,
+      "completion_tokens": 209,
+      "timestamp": 1796830041.8521662
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get networkchaos; echo \"---\"; kubectl get networkchaos -A 2>/dev/null"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get networkchaos; echo \"---\"; kubectl get networkchaos -A 2>/dev/null')\n```",
+      "thought": "",
+      "prompt_tokens": 5451,
+      "completion_tokens": 143,
+      "timestamp": 1796830043.502853
+    },
+    {
+      "step": 5,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}')\n```",
+      "thought": "The chaos experiment targeted `text-service`. Let me confirm with traces/logs to validate the impact.\n\n",
+      "prompt_tokens": 5597,
+      "completion_tokens": 152,
+      "timestamp": 1796830045.2687788
+    },
+    {
+      "step": 6,
+      "action": "submit",
+      "arguments": {
+        "answer": "text-service"
+      },
+      "rendered_action": "```\nsubmit(['text-service'])\n```",
+      "thought": "The evidence strongly indicates the fault resides in `text-service`: the NetworkChaos experiment `aiopslab-delay-text-service` applied a network delay to the `text-service` pod, with logs showing degraded behavior (oversized frames, connection deaths). Submitting.\n\n",
+      "prompt_tokens": 9288,
+      "completion_tokens": 124,
+      "timestamp": 1796830046.7627666
+    }
+  ]
+}

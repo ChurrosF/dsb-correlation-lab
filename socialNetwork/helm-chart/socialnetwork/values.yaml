@@ -49,7 +49,8 @@ global:
   nginx:
     resolverName: kube-dns.kube-system.svc.cluster.local
   jaeger:
-    localAgentHostPort: jaeger:6831
+    # Encaminha traces diretamente ao OTel Collector (Tempo + Korrel8r) no namespace observability
+    localAgentHostPort: otel-collector.observability.svc.cluster.local:6831
     queueSize: 1000000
     bufferFlushInterval: 10
     samplerType: const

@@ -1,0 +1,133 @@
+{
+  "experiment_id": "pod_kill_nvidia-nemotron-3.5-lightning_limit20_20261120_122315_011",
+  "timestamp": "2026-11-20T15:23:33.819055Z",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "korrel8r_object_limit": 20,
+    "max_turns": 10,
+    "max_queries": 10,
+    "max_remediations": 2
+  },
+  "scenario": {
+    "name": "pod_kill",
+    "target_service": "user-service",
+    "fault_type": "POD_CRASHLOOP"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "component_hit": true,
+    "fault_match": true,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "metric"
+    ],
+    "hallucinated_component": false,
+    "submitted_component": "user-service",
+    "submitted_fault_category": "CONTAINER_KILL",
+    "submitted_explanation": "The user-service pod was stuck in a CrashLoopBackOff because its container command deliberately exits with `exit 1` (fault injection). The `kubectl describe deployment user-service` output shows the container command `sh -c echo '[CRITICAL] user-service fault-injection crash'; sleep 5; exit 1`. Events repeatedly scaled the replica set up and down, confirming the pod never became ready. Rolling back the deployment with `rollout_undo` restored the previous healthy revision, bringing the pod back to Ready state."
+  },
+  "timings": {
+    "ttd_seconds": 2.11,
+    "ttrc_seconds": 16.29,
+    "ttr_seconds": 9.35,
+    "ttrec_seconds": 16.29
+  },
+  "efficiency": {
+    "turns_used": 6,
+    "max_turns": 10,
+    "queries_used": 1,
+    "max_queries": 10,
+    "remediations_used": 1,
+    "max_remediations": 2,
+    "prompt_tokens": 33104,
+    "completion_tokens": 1043,
+    "total_tokens": 34147,
+    "cost_usd": 0.003623,
+    "token_efficiency_ratio": 0.2929
+  },
+  "trajectory": [
+    {
+      "turn": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"default\"}",
+        "depth": 2
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 9,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 2,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "pod",
+        "name": "user-service-d649fc64d-s8zgv",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 9,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 3,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "deployment",
+        "name": "user-service-d649fc64d",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 9,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 4,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "deployment",
+        "name": "user-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 9,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 5,
+      "action": "k8s_remediate",
+      "arguments": {
+        "action": "rollout_undo",
+        "target_resource": "user-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "RECOVERED",
+      "remaining_queries": 9,
+      "remaining_remediations": 1
+    },
+    {
+      "turn": 6,
+      "action": "submit_final_diagnosis",
+      "arguments": {
+        "root_cause_component": "user-service",
+        "fault_category": "CONTAINER_KILL",
+        "explanation": "The user-service pod was stuck in a CrashLoopBackOff because its container command deliberately exits with `exit 1` (fault injection). The `kubectl describe deployment user-service` output shows the container command `sh -c echo '[CRITICAL] user-service fault-injection crash'; sleep 5; exit 1`. Events repeatedly scaled the replica set up and down, confirming the pod never became ready. Rolling back the deployment with `rollout_undo` restored the previous healthy revision, bringing the pod back to Ready state.",
+        "remediation_applied": "Rolled back the user-service deployment to its previous stable revision, which resolved the crash-loop and restored service availability."
+      },
+      "thought": "",
+      "status": "DIAGNOSIS_SUBMITTED",
+      "remaining_queries": 9,
+      "remaining_remediations": 1
+    }
+  ]
+}

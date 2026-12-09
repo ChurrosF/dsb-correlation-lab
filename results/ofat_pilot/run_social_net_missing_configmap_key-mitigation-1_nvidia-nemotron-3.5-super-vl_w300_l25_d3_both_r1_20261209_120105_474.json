@@ -1,0 +1,252 @@
+{
+  "experiment_id": "social_net_missing_configmap_key-mitigation-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_120105_474",
+  "timestamp": "2026-12-09T15:02:14.682607Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_missing_configmap_key-mitigation-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_missing_configmap_key-mitigation-1",
+    "scenario_group": "missing_configmap_key",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "user-mention-service",
+    "fault_type": "MISSING_CONFIGMAP_KEY",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "success": true,
+      "TTM": 29.302459239959717,
+      "steps": 15,
+      "in_tokens": 15831,
+      "out_tokens": 431
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 10.88,
+    "agent_duration_seconds": 58.33,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": 29.3
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 4,
+    "max_queries": 10,
+    "prompt_tokens": 285308,
+    "completion_tokens": 3093,
+    "total_tokens": 288401,
+    "cost_usd": 0.044343,
+    "token_efficiency_ratio": 0.0347
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}', depth=3)\n```",
+      "thought": "",
+      "prompt_tokens": 2417,
+      "completion_tokens": 154,
+      "timestamp": 1796828477.3631582
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7401,
+      "completion_tokens": 68,
+      "timestamp": 1796828478.6361957
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Pod.v1:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"user-mention-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Pod.v1:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"user-mention-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 7988,
+      "completion_tokens": 153,
+      "timestamp": 1796828479.8821518
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get configmap user-mention-service -o yaml"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get configmap user-mention-service -o yaml')\n```",
+      "thought": "",
+      "prompt_tokens": 12004,
+      "completion_tokens": 358,
+      "timestamp": 1796828481.9855888
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deployment user-mention-service -o yaml"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deployment user-mention-service -o yaml')\n```",
+      "thought": "",
+      "prompt_tokens": 18220,
+      "completion_tokens": 332,
+      "timestamp": 1796828486.5035043
+    },
+    {
+      "step": 6,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"user-mention-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"user-mention-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 19285,
+      "completion_tokens": 813,
+      "timestamp": 1796828489.0217154
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network patch configmap user-mention-service --type merge -p '{\"data\":{\"required-feature-config\":\"true\"}}'"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network patch configmap user-mention-service --type merge -p \\'{\"data\":{\"required-feature-config\":\"true\"}}\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 23522,
+      "completion_tokens": 350,
+      "timestamp": 1796828490.7754707
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get configmap user-mention-service -o json | python3 -c \"import sys,json; d=json.load(sys.stdin); d['data']['required-feature-config']='true'; json.dump(d,sys.stdout)\" | kubectl apply -f -"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get configmap user-mention-service -o json | python3 -c \"import sys,json; d=json.load(sys.stdin); d[\\'data\\'][\\'required-feature-config\\']=\\'true\\'; json.dump(d,sys.stdout)\" | kubectl apply -f -')\n```",
+      "thought": "",
+      "prompt_tokens": 23677,
+      "completion_tokens": 120,
+      "timestamp": 1796828491.821259
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l service=user-mention-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l service=user-mention-service')\n```",
+      "thought": "",
+      "prompt_tokens": 23851,
+      "completion_tokens": 83,
+      "timestamp": 1796828493.2461145
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l service=user-mention-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l service=user-mention-service')\n```",
+      "thought": "",
+      "prompt_tokens": 24061,
+      "completion_tokens": 207,
+      "timestamp": 1796828494.5591638
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get configmap user-mention-service -o jsonpath='{.data.required-feature-config}'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network get configmap user-mention-service -o jsonpath='{.data.required-feature-config}'\")\n```",
+      "thought": "",
+      "prompt_tokens": 24270,
+      "completion_tokens": 90,
+      "timestamp": 1796828495.7393758
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network rollout restart deployment user-mention-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network rollout restart deployment user-mention-service')\n```",
+      "thought": "",
+      "prompt_tokens": 24401,
+      "completion_tokens": 141,
+      "timestamp": 1796828496.9890609
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l service=user-mention-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l service=user-mention-service')\n```",
+      "thought": "",
+      "prompt_tokens": 24529,
+      "completion_tokens": 66,
+      "timestamp": 1796828503.173901
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l service=user-mention-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l service=user-mention-service')\n```",
+      "thought": "",
+      "prompt_tokens": 24737,
+      "completion_tokens": 79,
+      "timestamp": 1796828504.3817348
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l service=user-mention-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l service=user-mention-service')\n```",
+      "thought": "",
+      "prompt_tokens": 24945,
+      "completion_tokens": 79,
+      "timestamp": 1796828505.5219407
+    }
+  ]
+}

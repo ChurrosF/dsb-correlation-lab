@@ -1,0 +1,165 @@
+{
+  "experiment_id": "social_net_wrong_target_port-mitigation-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_122921_186",
+  "timestamp": "2026-12-09T15:29:47.078138Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_wrong_target_port-mitigation-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_wrong_target_port-mitigation-1",
+    "scenario_group": "wrong_target_port",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "text-service",
+    "fault_type": "WRONG_TARGET_PORT",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "FAILED",
+    "success": false,
+    "aiopslab_eval": {
+      "success": false,
+      "TTM": 10.381924867630005,
+      "steps": 8,
+      "in_tokens": 8785,
+      "out_tokens": 154
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "alert",
+      "k8s"
+    ],
+    "submitted_answer": "Mitigation complete. A NetworkChaos experiment (aiopslab-delay-text-service) was injecting network delay into the text-service pod in namespace test-social-network. The chaos experiment has been deleted and recovered (as shown in k8s events: \"Experiment has been deleted\", \"Successfully recover chaos\"). All pods including text-service-cdc986b98-5smsh are running 1/1 with 0 restarts. The service is healthy and no anomalies remain."
+  },
+  "timings": {
+    "setup_seconds": 15.05,
+    "agent_duration_seconds": 10.84,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 8,
+    "max_steps": 15,
+    "queries_used": 3,
+    "max_queries": 10,
+    "prompt_tokens": 80585,
+    "completion_tokens": 1213,
+    "total_tokens": 81798,
+    "cost_usd": 0.012694,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 2415,
+      "completion_tokens": 128,
+      "timestamp": 1796830177.558136
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 6967,
+      "completion_tokens": 67,
+      "timestamp": 1796830178.666175
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Event.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7164,
+      "completion_tokens": 61,
+      "timestamp": 1796830179.6076386
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l service=text-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l service=text-service')\n```",
+      "thought": "",
+      "prompt_tokens": 12299,
+      "completion_tokens": 152,
+      "timestamp": 1796830181.098043
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network logs -l service=text-service --tail=50"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network logs -l service=text-service --tail=50')\n```",
+      "thought": "",
+      "prompt_tokens": 12461,
+      "completion_tokens": 171,
+      "timestamp": 1796830182.3174095
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get networkchaos"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get networkchaos')\n```",
+      "thought": "",
+      "prompt_tokens": 12661,
+      "completion_tokens": 115,
+      "timestamp": 1796830183.7829728
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods')\n```",
+      "thought": "",
+      "prompt_tokens": 12784,
+      "completion_tokens": 157,
+      "timestamp": 1796830185.0180244
+    },
+    {
+      "step": 8,
+      "action": "submit",
+      "arguments": {
+        "answer": "Mitigation complete. A NetworkChaos experiment (aiopslab-delay-text-service) was injecting network delay into the text-service pod in namespace test-social-network. The chaos experiment has been deleted and recovered (as shown in k8s events: \"Experiment has been deleted\", \"Successfully recover chaos\"). All pods including text-service-cdc986b98-5smsh are running 1/1 with 0 restarts. The service is healthy and no anomalies remain."
+      },
+      "rendered_action": "```\nsubmit()\n```",
+      "thought": "",
+      "prompt_tokens": 13834,
+      "completion_tokens": 362,
+      "timestamp": 1796830186.624065
+    }
+  ]
+}

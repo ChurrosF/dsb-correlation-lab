@@ -1,0 +1,132 @@
+{
+  "experiment_id": "pod_kill_nvidia-nemotron-3.5-lightning_limit100_20261120_122345_863",
+  "timestamp": "2026-11-20T15:26:10.148498Z",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "korrel8r_object_limit": 100,
+    "max_turns": 10,
+    "max_queries": 10,
+    "max_remediations": 2
+  },
+  "scenario": {
+    "name": "pod_kill",
+    "target_service": "user-service",
+    "fault_type": "POD_CRASHLOOP"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "component_hit": true,
+    "fault_match": true,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric"
+    ],
+    "hallucinated_component": false,
+    "submitted_component": "user-service",
+    "submitted_fault_category": "POD_CRASHLOOP",
+    "submitted_explanation": "Investigation via Korrel8r revealed logs containing 'failed to create fsnotify watcher: too many open files' and '[CRITICAL] user-service fault-injection crash' on pod user-service-d649fc64d-wpn6f. Kubernetes describe showed the container command 'sh -c \\\"echo ...; sleep 5; exit 1\\\"' causing permanent pod crash loops. The pod's NotReady status was due to this intentional fault‑injection exit code."
+  },
+  "timings": {
+    "ttd_seconds": 122.9,
+    "ttrc_seconds": 141.36,
+    "ttr_seconds": 134.06,
+    "ttrec_seconds": 141.36
+  },
+  "efficiency": {
+    "turns_used": 6,
+    "max_turns": 10,
+    "queries_used": 2,
+    "max_queries": 10,
+    "remediations_used": 2,
+    "max_remediations": 2,
+    "prompt_tokens": 49782,
+    "completion_tokens": 1165,
+    "total_tokens": 50947,
+    "cost_usd": 0.005328,
+    "token_efficiency_ratio": 0.1963
+  },
+  "trajectory": [
+    {
+      "turn": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"default\"}",
+        "depth": 2
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 9,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:infrastructure:{\"namespace\":\"default\",\"name\":\"user-service-d649fc64d-wpn6f\"}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 8,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 3,
+      "action": "k8s_remediate",
+      "arguments": {
+        "action": "rollout_restart",
+        "target_resource": "user-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "NOT_RECOVERED",
+      "remaining_queries": 8,
+      "remaining_remediations": 1
+    },
+    {
+      "turn": 4,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "deployment",
+        "name": "user-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 8,
+      "remaining_remediations": 1
+    },
+    {
+      "turn": 5,
+      "action": "k8s_remediate",
+      "arguments": {
+        "action": "rollout_undo",
+        "target_resource": "user-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "RECOVERED",
+      "remaining_queries": 8,
+      "remaining_remediations": 0
+    },
+    {
+      "turn": 6,
+      "action": "submit_final_diagnosis",
+      "arguments": {
+        "root_cause_component": "user-service",
+        "fault_category": "POD_CRASHLOOP",
+        "explanation": "Investigation via Korrel8r revealed logs containing 'failed to create fsnotify watcher: too many open files' and '[CRITICAL] user-service fault-injection crash' on pod user-service-d649fc64d-wpn6f. Kubernetes describe showed the container command 'sh -c \\\"echo ...; sleep 5; exit 1\\\"' causing permanent pod crash loops. The pod's NotReady status was due to this intentional fault‑injection exit code.",
+        "remediation_applied": "Rolled back the user-service deployment to the previous revision using `rollout_undo`, which replaced the faulty container command with the prior healthy version. Service became healthy immediately after rollback."
+      },
+      "thought": "",
+      "status": "DIAGNOSIS_SUBMITTED",
+      "remaining_queries": 8,
+      "remaining_remediations": 0
+    }
+  ]
+}

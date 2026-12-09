@@ -1,0 +1,159 @@
+{
+  "experiment_id": "social_net_pod_crashloop-mitigation-1_nvidia-nemotron-3.5-lightning_limit20_20261127_133756_209",
+  "timestamp": "2026-11-27T16:42:44.760750Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 20,
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network"
+  },
+  "problem": {
+    "id": "social_net_pod_crashloop-mitigation-1",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "user-service",
+    "fault_type": "POD_CRASHLOOP",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "success": true,
+      "TTM": 235.7535457611084,
+      "steps": 8,
+      "in_tokens": 5541,
+      "out_tokens": 251
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow",
+      "trace"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 11.62,
+    "agent_duration_seconds": 276.92,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": 235.75
+  },
+  "efficiency": {
+    "steps_used": 7,
+    "max_steps": 15,
+    "queries_used": 5,
+    "max_queries": 10,
+    "prompt_tokens": 60599,
+    "completion_tokens": 1393,
+    "total_tokens": 61992,
+    "cost_usd": 0.006478,
+    "token_efficiency_ratio": 0.1613
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}",
+        "depth": 1
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}', depth=1)\n```",
+      "thought": "",
+      "prompt_tokens": 2336,
+      "completion_tokens": 258,
+      "timestamp": 1795797488.5847774
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"test-social-network\",\"fields\":{\"involvedObject.apiVersion\":\"apps/v1\",\"involvedObject.kind\":\"Deployment\",\"involvedObject.name\":\"compose-post-service\",\"involvedObject.namespace\":\"test-social-network\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Event.v1:{\"namespace\":\"test-social-network\",\"fields\":{\"involvedObject.apiVersion\":\"apps/v1\",\"involvedObject.kind\":\"Deployment\",\"involvedObject.name\":\"compose-post-service\",\"involvedObject.namespace\":\"test-social-network\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 7019,
+      "completion_tokens": 370,
+      "timestamp": 1795797491.1531236
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods')\n```",
+      "thought": "",
+      "prompt_tokens": 9828,
+      "completion_tokens": 225,
+      "timestamp": 1795797495.646967
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 9976,
+      "completion_tokens": 116,
+      "timestamp": 1795797554.1163824
+    },
+    {
+      "step": 5,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\",\"name\":\"compose-post-service\"}",
+        "depth": 2
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\",\"name\":\"compose-post-service\"}', depth=2)\n```",
+      "thought": "",
+      "prompt_tokens": 10272,
+      "completion_tokens": 133,
+      "timestamp": 1795797610.7614164
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deployment compose-post-service -o yaml",
+        "timeout": "60"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deployment compose-post-service -o yaml')\n```",
+      "thought": "",
+      "prompt_tokens": 10495,
+      "completion_tokens": 170,
+      "timestamp": 1795797665.4120247
+    },
+    {
+      "step": 7,
+      "action": "korrel8r_list_goals",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}",
+        "goal_classes": [
+          "log:infrastructure",
+          "trace:span",
+          "alert:alert",
+          "metric:metric"
+        ]
+      },
+      "rendered_action": "```\nkorrel8r_list_goals(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}', goal_classes=['log:infrastructure', 'trace:span', 'alert:alert', 'metric:metric'])\n```",
+      "thought": "",
+      "prompt_tokens": 10673,
+      "completion_tokens": 121,
+      "timestamp": 1795797710.5460303
+    }
+  ]
+}

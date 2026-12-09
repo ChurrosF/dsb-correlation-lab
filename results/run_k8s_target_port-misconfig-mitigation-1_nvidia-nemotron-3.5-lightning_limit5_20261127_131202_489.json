@@ -1,0 +1,246 @@
+{
+  "experiment_id": "k8s_target_port-misconfig-mitigation-1_nvidia-nemotron-3.5-lightning_limit5_20261127_131202_489",
+  "timestamp": "2026-11-27T16:13:42.112660Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 5,
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network"
+  },
+  "problem": {
+    "id": "k8s_target_port-misconfig-mitigation-1",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "social-network",
+    "fault_type": "K8S_TARGET_PORT",
+    "source": "aiopslab"
+  },
+  "outcome": {
+    "status": "BUDGET_EXHAUSTED",
+    "success": false,
+    "aiopslab_eval": {
+      "TTM": 42.58737277984619,
+      "steps": 15,
+      "in_tokens": 14338,
+      "out_tokens": 342,
+      "success": false
+    },
+    "failure_reason": "MAX_STEPS (15 passos atingidos sem submit)"
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "k8s",
+      "log",
+      "metric",
+      "netflow"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 25.7,
+    "agent_duration_seconds": 73.91,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 2,
+    "max_queries": 10,
+    "prompt_tokens": 220888,
+    "completion_tokens": 2515,
+    "total_tokens": 223403,
+    "cost_usd": 0.022843,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}",
+        "depth": 2
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}', depth=2)\n```",
+      "thought": "",
+      "prompt_tokens": 2951,
+      "completion_tokens": 54,
+      "timestamp": 1795795949.127231
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods')\n```",
+      "thought": "",
+      "prompt_tokens": 7929,
+      "completion_tokens": 124,
+      "timestamp": 1795795950.504818
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deployments"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deployments')\n```",
+      "thought": "",
+      "prompt_tokens": 9387,
+      "completion_tokens": 89,
+      "timestamp": 1795795951.3376956
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.metadata.creationTimestamp | head -50"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.metadata.creationTimestamp | head -50')\n```",
+      "thought": "I can see several deployments with `READY 0/1` or `AVAILABLE 0` - these are likely the anomalies. Let me check events and investigate further.\n",
+      "prompt_tokens": 10087,
+      "completion_tokens": 307,
+      "timestamp": 1795795952.375843
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe deployment jaeger"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe deployment jaeger')\n```",
+      "thought": "",
+      "prompt_tokens": 12923,
+      "completion_tokens": 247,
+      "timestamp": 1795795953.7022185
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe deployment media-frontend"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe deployment media-frontend')\n```",
+      "thought": "",
+      "prompt_tokens": 13702,
+      "completion_tokens": 73,
+      "timestamp": 1795795955.15157
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe deployment nginx-thrift"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe deployment nginx-thrift')\n```",
+      "thought": "",
+      "prompt_tokens": 14676,
+      "completion_tokens": 104,
+      "timestamp": 1795795956.5092359
+    },
+    {
+      "step": 8,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\",\"name\":\"jaeger\"}",
+        "depth": 1
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\",\"name\":\"jaeger\"}', depth=1)\n```",
+      "thought": "",
+      "prompt_tokens": 15963,
+      "completion_tokens": 255,
+      "timestamp": 1795795957.5532722
+    },
+    {
+      "step": 9,
+      "action": "get_metrics",
+      "arguments": {
+        "duration": 5
+      },
+      "rendered_action": "```\nget_metrics(namespace='test-social-network', duration=5)\n```",
+      "thought": "",
+      "prompt_tokens": 17037,
+      "completion_tokens": 42,
+      "timestamp": 1795795958.902184
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get services"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get services')\n```",
+      "thought": "",
+      "prompt_tokens": 17270,
+      "completion_tokens": 89,
+      "timestamp": 1795795977.7447593
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide | grep -E \"Pending|Init:|0/1\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide | grep -E \"Pending|Init:|0/1\"')\n```",
+      "thought": "",
+      "prompt_tokens": 18534,
+      "completion_tokens": 349,
+      "timestamp": 1795795979.6739452
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network logs pod/media-frontend-789cd678b-dxc67 --init-container"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network logs pod/media-frontend-789cd678b-dxc67 --init-container')\n```",
+      "thought": "",
+      "prompt_tokens": 18789,
+      "completion_tokens": 426,
+      "timestamp": 1795795986.4397984
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod/media-frontend-789cd678b-dxc67"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod/media-frontend-789cd678b-dxc67')\n```",
+      "thought": "",
+      "prompt_tokens": 18947,
+      "completion_tokens": 71,
+      "timestamp": 1795795987.4432843
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod/nginx-thrift-74c46f5754-z2szq"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod/nginx-thrift-74c46f5754-z2szq')\n```",
+      "thought": "",
+      "prompt_tokens": 20398,
+      "completion_tokens": 107,
+      "timestamp": 1795795989.4119735
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get nodes -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get nodes -o wide')\n```",
+      "thought": "I can see the issue. Both `media-frontend` and `nginx-thrift` pods are stuck with `Init:0/1` status due to **\"Insufficient memory\"** - the nodes don't have enough memory to allocate these pods.\n\nLet me check the node resources:\n",
+      "prompt_tokens": 22295,
+      "completion_tokens": 178,
+      "timestamp": 1795795990.6535378
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "experiment_id": "social_net_tls_required-analysis-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_113120_985",
+  "timestamp": "2026-12-09T14:32:32.057383Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_tls_required-analysis-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_tls_required-analysis-1",
+    "scenario_group": "tls_required",
+    "task_type": "analysis",
+    "app": "social-network",
+    "target_service": "url-shorten-mongodb",
+    "fault_type": "TLS_REQUIRED",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "system_level_correct": true,
+      "fault_type_correct": true,
+      "success": true,
+      "TTA": 17.746845960617065,
+      "steps": 9,
+      "in_tokens": 14934,
+      "out_tokens": 466
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "log"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 46.15,
+    "agent_duration_seconds": 24.92,
+    "ttd_seconds": null,
+    "ttrc_seconds": 17.75,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 9,
+    "max_steps": 15,
+    "queries_used": 1,
+    "max_queries": 10,
+    "prompt_tokens": 103930,
+    "completion_tokens": 1871,
+    "total_tokens": 105801,
+    "cost_usd": 0.021501,
+    "token_efficiency_ratio": 0.0945
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 2608,
+      "completion_tokens": 69,
+      "timestamp": 1796826728.6574628
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40')\n```",
+      "thought": "",
+      "prompt_tokens": 4247,
+      "completion_tokens": 107,
+      "timestamp": 1796826730.094627
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod url-shorten-service-5d754dfd6f-psxjj | tail -40; echo \"=== LOGS ===\"; kubectl -n test-social-network logs url-shorten-service-5d754dfd6f-psxjj --tail=50"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod url-shorten-service-5d754dfd6f-psxjj | tail -40; echo \"=== LOGS ===\"; kubectl -n test-social-network logs url-shorten-service-5d754dfd6f-psxjj --tail=50')\n```",
+      "thought": "",
+      "prompt_tokens": 5979,
+      "completion_tokens": 183,
+      "timestamp": 1796826731.532779
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network logs url-shorten-mongodb-695d788756-5xspn --tail=40; echo \"=== DESCRIBE ===\"; kubectl -n test-social-network describe pod url-shorten-mongodb-695d788756-5xspn | tail -25"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network logs url-shorten-mongodb-695d788756-5xspn --tail=40; echo \"=== DESCRIBE ===\"; kubectl -n test-social-network describe pod url-shorten-mongodb-695d788756-5xspn | tail -25')\n```",
+      "thought": "",
+      "prompt_tokens": 8018,
+      "completion_tokens": 234,
+      "timestamp": 1796826733.415175
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get configmap url-shorten-mongodb -o yaml; echo \"=== SERVICE CONFIG ===\"; kubectl -n test-social-network get configmap url-shorten-service -o yaml; echo \"=== DEPLOY ===\"; kubectl -n test-social-network get deploy url-shorten-mongodb -o yaml | grep -A30 \"containers:\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get configmap url-shorten-mongodb -o yaml; echo \"=== SERVICE CONFIG ===\"; kubectl -n test-social-network get configmap url-shorten-service -o yaml; echo \"=== DEPLOY ===\"; kubectl -n test-social-network get deploy url-shorten-mongodb -o yaml | grep -A30 \"containers:\"')\n```",
+      "thought": "",
+      "prompt_tokens": 13028,
+      "completion_tokens": 280,
+      "timestamp": 1796826735.5275612
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "for cm in user-mongodb post-storage-mongodb social-graph-mongodb media-mongodb user-timeline-mongodb; do echo \"=== $cm ===\"; kubectl -n test-social-network get configmap $cm -o jsonpath='{.data.mongod\\.conf}' 2>/dev/null; echo; done"
+      },
+      "rendered_action": "```\nexec_shell('for cm in user-mongodb post-storage-mongodb social-graph-mongodb media-mongodb user-timeline-mongodb; do echo \"=== $cm ===\"; kubectl -n test-social-network get configmap $cm -o jsonpath=\\'{.data.mongod\\\\.conf}\\' 2>/dev/null; echo; done')\n```",
+      "thought": "",
+      "prompt_tokens": 16151,
+      "completion_tokens": 356,
+      "timestamp": 1796826737.9928403
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "for cm in user-mongodb post-storage-mongodb social-graph-mongodb media-mongodb user-timeline-mongodb url-shorten-mongodb; do echo \"=== $cm ===\"; kubectl -n test-social-network get configmap $cm -o jsonpath='{.data}' 2>/dev/null | head -c 400; echo; done"
+      },
+      "rendered_action": "```\nexec_shell('for cm in user-mongodb post-storage-mongodb social-graph-mongodb media-mongodb user-timeline-mongodb url-shorten-mongodb; do echo \"=== $cm ===\"; kubectl -n test-social-network get configmap $cm -o jsonpath=\\'{.data}\\' 2>/dev/null | head -c 400; echo; done')\n```",
+      "thought": "",
+      "prompt_tokens": 16380,
+      "completion_tokens": 204,
+      "timestamp": 1796826740.359888
+    },
+    {
+      "step": 8,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"url-shorten-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"url-shorten-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 16807,
+      "completion_tokens": 237,
+      "timestamp": 1796826742.7746594
+    },
+    {
+      "step": 9,
+      "action": "raw_block",
+      "thought": "The root cause is clear: the `url-shorten-mongodb` ConfigMap has been modified to `net.tls.mode: requireTLS`, while all other MongoDB instances in the namespace use `mode: disabled`. The `url-shorten-service` client connects without TLS, so MongoDB rejects every connection with `SSLHandshakeFailed: The server is configured to only allow SSL connections`, causing the service to fail creating its index and crash-loop.\n\n```\nsubmit({\"system_level\": \"Application\", \"fault_type\": \"Misconfiguration\"})\n```",
+      "rendered_action": "```\nsubmit({\"system_level\": \"Application\", \"fault_type\": \"Misconfiguration\"})\n```",
+      "prompt_tokens": 20712,
+      "completion_tokens": 201,
+      "timestamp": 1796826744.8820405
+    }
+  ]
+}

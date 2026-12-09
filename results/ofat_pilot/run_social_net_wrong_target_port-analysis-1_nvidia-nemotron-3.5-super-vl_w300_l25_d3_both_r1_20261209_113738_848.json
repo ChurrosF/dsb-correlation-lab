@@ -1,0 +1,162 @@
+{
+  "experiment_id": "social_net_wrong_target_port-analysis-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_113738_848",
+  "timestamp": "2026-12-09T14:38:04.047827Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_wrong_target_port-analysis-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_wrong_target_port-analysis-1",
+    "scenario_group": "wrong_target_port",
+    "task_type": "analysis",
+    "app": "social-network",
+    "target_service": "text-service",
+    "fault_type": "WRONG_TARGET_PORT",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "FAILED",
+    "success": false,
+    "aiopslab_eval": {
+      "system_level_correct": false,
+      "fault_type_correct": true,
+      "success": false,
+      "TTA": 10.216021060943604,
+      "steps": 7,
+      "in_tokens": 12118,
+      "out_tokens": 188
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow",
+      "trace"
+    ],
+    "submitted_answer": "{\"system_level\": \"Operating System\", \"fault_type\": \"Misconfiguration\"}"
+  },
+  "timings": {
+    "setup_seconds": 14.85,
+    "agent_duration_seconds": 10.34,
+    "ttd_seconds": null,
+    "ttrc_seconds": 10.22,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 7,
+    "max_steps": 15,
+    "queries_used": 4,
+    "max_queries": 10,
+    "prompt_tokens": 76277,
+    "completion_tokens": 1392,
+    "total_tokens": 77669,
+    "cost_usd": 0.012138,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}', depth=3)\n```",
+      "thought": "",
+      "prompt_tokens": 2736,
+      "completion_tokens": 140,
+      "timestamp": 1796827074.5456471
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7393,
+      "completion_tokens": 74,
+      "timestamp": 1796827075.8672059
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Event.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7592,
+      "completion_tokens": 67,
+      "timestamp": 1796827076.8411403
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods --field-selector=status.phase!=Running 2>/dev/null || kubectl -n test-social-network get pods",
+        "timeout": "30"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods --field-selector=status.phase!=Running 2>/dev/null || kubectl -n test-social-network get pods')\n```",
+      "thought": "",
+      "prompt_tokens": 12897,
+      "completion_tokens": 515,
+      "timestamp": 1796827079.0406933
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods 2>&1 | head -50",
+        "timeout": "30"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods 2>&1 | head -50')\n```",
+      "thought": "",
+      "prompt_tokens": 13044,
+      "completion_tokens": 77,
+      "timestamp": 1796827080.1568828
+    },
+    {
+      "step": 6,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"user-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"user-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 14277,
+      "completion_tokens": 124,
+      "timestamp": 1796827081.4207487
+    },
+    {
+      "step": 7,
+      "action": "submit",
+      "arguments": {
+        "system_level": "Operating System",
+        "fault_type": "Misconfiguration"
+      },
+      "rendered_action": "```\nsubmit({'system_level': 'Operating System', 'fault_type': 'Misconfiguration'})\n```",
+      "thought": "",
+      "prompt_tokens": 18338,
+      "completion_tokens": 395,
+      "timestamp": 1796827083.9189796
+    }
+  ]
+}

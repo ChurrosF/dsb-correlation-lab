@@ -1,0 +1,249 @@
+{
+  "experiment_id": "social_net_network_delay-mitigation-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_122534_127",
+  "timestamp": "2026-12-09T15:26:35.632143Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_network_delay-mitigation-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_network_delay-mitigation-1",
+    "scenario_group": "network_delay",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "text-service",
+    "fault_type": "NETWORK_DELAY",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "success": true,
+      "TTM": 29.89899492263794,
+      "steps": 15,
+      "in_tokens": 14786,
+      "out_tokens": 675
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "alert",
+      "log"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 31.22,
+    "agent_duration_seconds": 30.28,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": 29.9
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 4,
+    "max_queries": 10,
+    "prompt_tokens": 212688,
+    "completion_tokens": 2404,
+    "total_tokens": 215092,
+    "cost_usd": 0.043061,
+    "token_efficiency_ratio": 0.0465
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 2344,
+      "completion_tokens": 70,
+      "timestamp": 1796829966.639378
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 3792,
+      "completion_tokens": 143,
+      "timestamp": 1796829968.4139123
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 3989,
+      "completion_tokens": 89,
+      "timestamp": 1796829969.6011295
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"compose-post-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"compose-post-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 8310,
+      "completion_tokens": 170,
+      "timestamp": 1796829972.1142852
+    },
+    {
+      "step": 5,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"media-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"media-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 12122,
+      "completion_tokens": 249,
+      "timestamp": 1796829973.9874198
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40')\n```",
+      "thought": "",
+      "prompt_tokens": 15883,
+      "completion_tokens": 415,
+      "timestamp": 1796829976.6516526
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get networkchaos,podnetworkchaos 2>&1; echo \"---\"; kubectl get networkchaos -A 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get networkchaos,podnetworkchaos 2>&1; echo \"---\"; kubectl get networkchaos -A 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 17214,
+      "completion_tokens": 147,
+      "timestamp": 1796829978.534387
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get networkchaos aiopslab-delay-text-service -o yaml"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get networkchaos aiopslab-delay-text-service -o yaml')\n```",
+      "thought": "",
+      "prompt_tokens": 17453,
+      "completion_tokens": 112,
+      "timestamp": 1796829980.0936582
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network delete networkchaos aiopslab-delay-text-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network delete networkchaos aiopslab-delay-text-service')\n```",
+      "thought": "",
+      "prompt_tokens": 18122,
+      "completion_tokens": 101,
+      "timestamp": 1796829981.4695737
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get networkchaos,podnetworkchaos 2>&1; echo \"---\"; kubectl -n test-social-network get pods | grep -E \"text-service|compose-post|nginx\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get networkchaos,podnetworkchaos 2>&1; echo \"---\"; kubectl -n test-social-network get pods | grep -E \"text-service|compose-post|nginx\"')\n```",
+      "thought": "",
+      "prompt_tokens": 18269,
+      "completion_tokens": 117,
+      "timestamp": 1796829983.2523847
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get podnetworkchaos text-service-cdc986b98-5smsh -o jsonpath='{.status.phase}'; echo; kubectl -n test-social-network exec test-curl -- curl -s -m 10 -o /dev/null -w \"%{http_code} %{time_total}\\n\" -X POST http://nginx-thrift:8080/wrk2-api/post/compose -d \"username=test&user_id=1&text=hello&media_ids=&media_types=&post_type=0\" 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get podnetworkchaos text-service-cdc986b98-5smsh -o jsonpath=\\'{.status.phase}\\'; echo; kubectl -n test-social-network exec test-curl -- curl -s -m 10 -o /dev/null -w \"%{http_code} %{time_total}\\\\n\" -X POST http://nginx-thrift:8080/wrk2-api/post/compose -d \"username=test&user_id=1&text=hello&media_ids=&media_types=&post_type=0\" 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 18536,
+      "completion_tokens": 220,
+      "timestamp": 1796829985.6862466
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get podnetworkchaos text-service-cdc986b98-5smsh -o yaml 2>&1 | head -60"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get podnetworkchaos text-service-cdc986b98-5smsh -o yaml 2>&1 | head -60')\n```",
+      "thought": "",
+      "prompt_tokens": 18770,
+      "completion_tokens": 86,
+      "timestamp": 1796829987.192634
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network exec test-curl -- sh -c 'curl -s -m 10 -o /dev/null -w \"compose: %{http_code} %{time_total}s\\n\" -X POST http://nginx-thrift:8080/wrk2-api/post/compose -d \"username=test&user_id=1&text=hello&media_ids=&media_types=&post_type=0\"' 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network exec test-curl -- sh -c \\'curl -s -m 10 -o /dev/null -w \"compose: %{http_code} %{time_total}s\\\\n\" -X POST http://nginx-thrift:8080/wrk2-api/post/compose -d \"username=test&user_id=1&text=hello&media_ids=&media_types=&post_type=0\"\\' 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 19086,
+      "completion_tokens": 178,
+      "timestamp": 1796829988.7700603
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods | grep test-curl; echo \"---\"; kubectl -n test-social-network logs --tail=5 -l service=text-service 2>&1 | tail -20"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods | grep test-curl; echo \"---\"; kubectl -n test-social-network logs --tail=5 -l service=text-service 2>&1 | tail -20')\n```",
+      "thought": "",
+      "prompt_tokens": 19292,
+      "completion_tokens": 136,
+      "timestamp": 1796829993.2119393
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network logs --since=60s -l service=compose-post-service 2>&1 | tail -20; echo \"=== nginx ===\"; kubectl -n test-social-network logs --since=60s -l service=nginx-thrift 2>&1 | tail -20"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network logs --since=60s -l service=compose-post-service 2>&1 | tail -20; echo \"=== nginx ===\"; kubectl -n test-social-network logs --since=60s -l service=nginx-thrift 2>&1 | tail -20')\n```",
+      "thought": "",
+      "prompt_tokens": 19506,
+      "completion_tokens": 171,
+      "timestamp": 1796829995.0043423
+    }
+  ]
+}

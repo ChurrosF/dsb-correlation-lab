@@ -19,7 +19,7 @@ INTERVAL = float(os.environ.get("INTERVAL_SECONDS", "10"))
 NAMESPACES = {
     item.strip()
     for item in os.environ.get(
-        "NETFLOW_NAMESPACES", "default,loadgen,observability"
+        "NETFLOW_NAMESPACES", "test-social-network,default,loadgen,observability"
     ).split(",")
     if item.strip()
 }

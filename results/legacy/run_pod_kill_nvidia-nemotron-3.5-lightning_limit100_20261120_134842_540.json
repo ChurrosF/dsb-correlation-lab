@@ -1,0 +1,180 @@
+{
+  "experiment_id": "pod_kill_nvidia-nemotron-3.5-lightning_limit100_20261120_134842_540",
+  "timestamp": "2026-11-20T16:49:14.441448Z",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "korrel8r_object_limit": 100,
+    "max_turns": 10,
+    "max_queries": 10,
+    "max_remediations": 2
+  },
+  "scenario": {
+    "name": "pod_kill",
+    "target_service": "user-service",
+    "fault_type": "POD_CRASHLOOP"
+  },
+  "outcome": {
+    "status": "BUDGET_EXHAUSTED",
+    "success": false,
+    "failure_reason": "MAX_TURNS (10 turnos atingidos)"
+  },
+  "causal_accuracy": {
+    "component_hit": false,
+    "fault_match": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow",
+      "trace"
+    ],
+    "hallucinated_component": false,
+    "submitted_component": "",
+    "submitted_fault_category": "",
+    "submitted_explanation": ""
+  },
+  "timings": {
+    "ttd_seconds": 5.39,
+    "ttrc_seconds": null,
+    "ttr_seconds": null,
+    "ttrec_seconds": 29.66
+  },
+  "efficiency": {
+    "turns_used": 10,
+    "max_turns": 10,
+    "queries_used": 8,
+    "max_queries": 10,
+    "remediations_used": 0,
+    "max_remediations": 2,
+    "prompt_tokens": 72648,
+    "completion_tokens": 1195,
+    "total_tokens": 73843,
+    "cost_usd": 0.007623,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "turn": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"default\"}",
+        "depth": 1
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 9,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 2,
+      "action": "korrel8r_goals",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"default\"}",
+        "goal_classes": [
+          "trace:span",
+          "log:infrastructure",
+          "metric:metric"
+        ]
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 8,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 3,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Pod.v1:{\"namespace\":\"default\",\"name\":\"user-service-5b45648884-4b9qn\"}",
+        "depth": 1
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 7,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 4,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"default\",\"name\":\"user-service\"}",
+        "depth": 1
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 6,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 5,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"default\",\"fields\":{\"involvedObject.apiVersion\":\"apps/v1\",\"involvedObject.kind\":\"Deployment\",\"involvedObject.name\":\"user-service\",\"involvedObject.namespace\":\"default\"}}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 5,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 6,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "metric:metric:kube_pod_status_ready{condition=\"true\"} == 0{namespace=\"default\"}"
+      },
+      "thought": "",
+      "status": "ERROR",
+      "remaining_queries": 4,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 7,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "metric:metric:{namespace=\"default\",deployment=\"user-service\"}"
+      },
+      "thought": "",
+      "status": "ERROR",
+      "remaining_queries": 3,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 8,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "metric:metric:{namespace=\"default\",deployment=\"user-service\"}?namespace=default"
+      },
+      "thought": "",
+      "status": "ERROR",
+      "remaining_queries": 2,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 9,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "pod",
+        "name": "user-service-5b45648884-4b9qn",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 2,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 10,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "deployment",
+        "name": "user-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 2,
+      "remaining_remediations": 2
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "experiment_id": "social_net_missing_node-mitigation-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_115123_753",
+  "timestamp": "2026-12-09T14:53:16.885855Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_missing_node-mitigation-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_missing_node-mitigation-1",
+    "scenario_group": "missing_node",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "user-service",
+    "fault_type": "MISSING_NODE",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "BUDGET_EXHAUSTED",
+    "success": false,
+    "aiopslab_eval": {
+      "success": false,
+      "TTM": 53.58263564109802,
+      "steps": 15,
+      "in_tokens": 14130,
+      "out_tokens": 867
+    },
+    "failure_reason": "MAX_STEPS (15 passos atingidos sem submit)"
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 10.64,
+    "agent_duration_seconds": 102.49,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 1,
+    "max_queries": 10,
+    "prompt_tokens": 156608,
+    "completion_tokens": 9379,
+    "total_tokens": 165987,
+    "cost_usd": 0.036729,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 2344,
+      "completion_tokens": 70,
+      "timestamp": 1796827895.2040436
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40')\n```",
+      "thought": "",
+      "prompt_tokens": 4192,
+      "completion_tokens": 164,
+      "timestamp": 1796827896.4339025
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod user-service-5f64784c6c-crc76 | tail -20; echo ---; kubectl -n test-social-network describe pod user-memcached-6df64796d7-2mnrt | tail -15; echo ---; kubectl top nodes 2>/dev/null; kubectl describe nodes | grep -A5 \"Allocated resources\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod user-service-5f64784c6c-crc76 | tail -20; echo ---; kubectl -n test-social-network describe pod user-memcached-6df64796d7-2mnrt | tail -15; echo ---; kubectl top nodes 2>/dev/null; kubectl describe nodes | grep -A5 \"Allocated resources\"')\n```",
+      "thought": "",
+      "prompt_tokens": 5852,
+      "completion_tokens": 190,
+      "timestamp": 1796827898.6210747
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy -o custom-columns='NAME:.metadata.name,REPLICAS:.spec.replicas,READY:.status.readyReplicas,CPU_REQ:.spec.template.spec.containers[*].resources.requests.cpu,MEM_REQ:.spec.template.spec.containers[*].resources.requests.memory,NODESEL:.spec.template.spec.nodeSelector'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network get deploy -o custom-columns='NAME:.metadata.name,REPLICAS:.spec.replicas,READY:.status.readyReplicas,CPU_REQ:.spec.template.spec.containers[*].resources.requests.cpu,MEM_REQ:.spec.template.spec.containers[*].resources.requests.memory,NODESEL:.spec.template.spec.nodeSelector'\")\n```",
+      "thought": "",
+      "prompt_tokens": 6813,
+      "completion_tokens": 529,
+      "timestamp": 1796827901.838705
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get nodes --show-labels; echo ---; kubectl -n test-social-network get deploy user-service -o yaml | sed -n '1,80p'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl get nodes --show-labels; echo ---; kubectl -n test-social-network get deploy user-service -o yaml | sed -n '1,80p'\")\n```",
+      "thought": "",
+      "prompt_tokens": 7566,
+      "completion_tokens": 516,
+      "timestamp": 1796827904.4110007
+    },
+    {
+      "step": 6,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 8482,
+      "completion_tokens": 666,
+      "timestamp": 1796827908.2634242
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network top pods --sort-by=memory 2>/dev/null | head -40; echo ---; kubectl top node 2>/dev/null"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network top pods --sort-by=memory 2>/dev/null | head -40; echo ---; kubectl top node 2>/dev/null')\n```",
+      "thought": "",
+      "prompt_tokens": 9667,
+      "completion_tokens": 548,
+      "timestamp": 1796827913.2916615
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl describe node social-network-control-plane | sed -n '1,60p'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl describe node social-network-control-plane | sed -n '1,60p'\")\n```",
+      "thought": "",
+      "prompt_tokens": 9814,
+      "completion_tokens": 528,
+      "timestamp": 1796827916.3445427
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get pods -n default -o wide | head -40; echo ---; kubectl get deploy -n default"
+      },
+      "rendered_action": "```\nexec_shell('kubectl get pods -n default -o wide | head -40; echo ---; kubectl get deploy -n default')\n```",
+      "thought": "",
+      "prompt_tokens": 10938,
+      "completion_tokens": 457,
+      "timestamp": 1796827918.3319445
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "free -m; echo ---; kubectl -n test-social-network get pods -o json | python3 -c \"\nimport json,sys\nd=json.load(sys.stdin)\nfor p in d['items']:\n    print(p['metadata']['name'], p['status']['phase'], p['spec'].get('nodeSelector'))\n\" | grep -i pending; echo ---; kubectl -n test-social-network get svc"
+      },
+      "rendered_action": "```\nexec_shell('free -m; echo ---; kubectl -n test-social-network get pods -o json | python3 -c \"\\nimport json,sys\\nd=json.load(sys.stdin)\\nfor p in d[\\'items\\']:\\n    print(p[\\'metadata\\'][\\'name\\'], p[\\'status\\'][\\'phase\\'], p[\\'spec\\'].get(\\'nodeSelector\\'))\\n\" | grep -i pending; echo ---; kubectl -n test-social-network get svc')\n```",
+      "thought": "",
+      "prompt_tokens": 13037,
+      "completion_tokens": 944,
+      "timestamp": 1796827923.2780933
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n default get deploy -o custom-columns='NAME:.metadata.name,CPU_REQ:.spec.template.spec.containers[*].resources.requests.cpu,MEM_REQ:.spec.template.spec.containers[*].resources.requests.memory,MEM_LIM:.spec.template.spec.containers[*].resources.limits.memory'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n default get deploy -o custom-columns='NAME:.metadata.name,CPU_REQ:.spec.template.spec.containers[*].resources.requests.cpu,MEM_REQ:.spec.template.spec.containers[*].resources.requests.memory,MEM_LIM:.spec.template.spec.containers[*].resources.limits.memory'\")\n```",
+      "thought": "",
+      "prompt_tokens": 14186,
+      "completion_tokens": 1212,
+      "timestamp": 1796827928.0608575
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "for p in nginx-thrift-74b5d694db-h2jv2 user-service-79475ff789-hwfs5 social-graph-service-8465779ffd-nlvrk; do echo \"=== $p ===\"; kubectl -n test-social-network logs $p --tail=15 2>&1 | tail -15; done"
+      },
+      "rendered_action": "```\nexec_shell('for p in nginx-thrift-74b5d694db-h2jv2 user-service-79475ff789-hwfs5 social-graph-service-8465779ffd-nlvrk; do echo \"=== $p ===\"; kubectl -n test-social-network logs $p --tail=15 2>&1 | tail -15; done')\n```",
+      "thought": "",
+      "prompt_tokens": 14775,
+      "completion_tokens": 1052,
+      "timestamp": 1796827932.3076172
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods | grep -v Running; echo \"---deploy status---\"; kubectl -n test-social-network get deploy user-service user-memcached user-mention-service user-mongodb user-timeline-mongodb user-timeline-redis user-timeline-service -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods | grep -v Running; echo \"---deploy status---\"; kubectl -n test-social-network get deploy user-service user-memcached user-mention-service user-mongodb user-timeline-mongodb user-timeline-redis user-timeline-service -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 15186,
+      "completion_tokens": 351,
+      "timestamp": 1796827934.9849436
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get pods -A | grep -v -E \"Running|Completed\"; echo \"=== all ns deploy ===\"; kubectl get deploy -A | grep -v -E \"1/1\"; echo \"=== node mem ===\"; cat /proc/meminfo | head -3; echo \"=== top procs ===\"; ps aux --sort=-%mem | head -12"
+      },
+      "rendered_action": "```\nexec_shell('kubectl get pods -A | grep -v -E \"Running|Completed\"; echo \"=== all ns deploy ===\"; kubectl get deploy -A | grep -v -E \"1/1\"; echo \"=== node mem ===\"; cat /proc/meminfo | head -3; echo \"=== top procs ===\"; ps aux --sort=-%mem | head -12')\n```",
+      "thought": "",
+      "prompt_tokens": 15884,
+      "completion_tokens": 1448,
+      "timestamp": 1796827941.885234
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "for p in nginx-thrift-74b5d694db-h2jv2 user-timeline-service-785db987b6-bxptk home-timeline-service-5cb67f4cb7-njfcg; do echo \"=== $p ===\"; kubectl -n test-social-network logs $p --tail=20 2>&1 | tail -20; done"
+      },
+      "rendered_action": "```\nexec_shell('for p in nginx-thrift-74b5d694db-h2jv2 user-timeline-service-785db987b6-bxptk home-timeline-service-5cb67f4cb7-njfcg; do echo \"=== $p ===\"; kubectl -n test-social-network logs $p --tail=20 2>&1 | tail -20; done')\n```",
+      "thought": "",
+      "prompt_tokens": 17872,
+      "completion_tokens": 704,
+      "timestamp": 1796827947.6277587
+    }
+  ]
+}

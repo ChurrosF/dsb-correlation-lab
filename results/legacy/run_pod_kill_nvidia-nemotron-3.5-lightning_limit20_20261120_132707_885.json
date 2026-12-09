@@ -1,0 +1,156 @@
+{
+  "experiment_id": "pod_kill_nvidia-nemotron-3.5-lightning_limit20_20261120_132707_885",
+  "timestamp": "2026-11-20T16:29:05.771044Z",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "korrel8r_object_limit": 20,
+    "max_turns": 10,
+    "max_queries": 10,
+    "max_remediations": 2
+  },
+  "scenario": {
+    "name": "pod_kill",
+    "target_service": "user-service",
+    "fault_type": "POD_CRASHLOOP"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "component_hit": true,
+    "fault_match": true,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric"
+    ],
+    "hallucinated_component": false,
+    "submitted_component": "user-service",
+    "submitted_fault_category": "POD_CRASHLOOP",
+    "submitted_explanation": "The user-service pod (user-service-d649fc64d-j9vtc) entered a crashloop because the container runs `sh -c echo '[CRITICAL] user-service fault-injection crash'; sleep 5; exit 1`, causing the container to exit with code 1 repeatedly. Korrel8r logs showed repeated \"failed to create fsnotify watcher: too many open files\" messages and \"[CRITICAL] user-service fault-injection crash\" entries. The PodNotReady alert was triggered due to the container not staying ready. The deployment was rolled back and the rollout restarted, restoring service health."
+  },
+  "timings": {
+    "ttd_seconds": 101.64,
+    "ttrc_seconds": 116.95,
+    "ttr_seconds": 112.64,
+    "ttrec_seconds": 116.95
+  },
+  "efficiency": {
+    "turns_used": 8,
+    "max_turns": 10,
+    "queries_used": 3,
+    "max_queries": 10,
+    "remediations_used": 2,
+    "max_remediations": 2,
+    "prompt_tokens": 90425,
+    "completion_tokens": 1793,
+    "total_tokens": 92218,
+    "cost_usd": 0.00958,
+    "token_efficiency_ratio": 0.1084
+  },
+  "trajectory": [
+    {
+      "turn": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"default\",\"pod\":\"user-service-d649fc64d-j9vtc\"}",
+        "depth": 2
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 9,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:infrastructure:{\"namespace\":\"default\",\"name\":\"user-service-d649fc64d-j9vtc\"}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 8,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "metric:metric:{namespace=\"default\",pod=\"user-service-d649fc64d-j9vtc\"}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 7,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 4,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "Deployment",
+        "name": "user-service-d649fc64d",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 7,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 5,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "Pod",
+        "name": "user-service-d649fc64d-j9vtc",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 7,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 6,
+      "action": "k8s_remediate",
+      "arguments": {
+        "action": "rollout_undo",
+        "target_resource": "user-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "NOT_RECOVERED",
+      "remaining_queries": 7,
+      "remaining_remediations": 1
+    },
+    {
+      "turn": 7,
+      "action": "k8s_remediate",
+      "arguments": {
+        "action": "rollout_restart",
+        "target_resource": "user-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "RECOVERED",
+      "remaining_queries": 7,
+      "remaining_remediations": 0
+    },
+    {
+      "turn": 8,
+      "action": "submit_final_diagnosis",
+      "arguments": {
+        "root_cause_component": "user-service",
+        "fault_category": "POD_CRASHLOOP",
+        "explanation": "The user-service pod (user-service-d649fc64d-j9vtc) entered a crashloop because the container runs `sh -c echo '[CRITICAL] user-service fault-injection crash'; sleep 5; exit 1`, causing the container to exit with code 1 repeatedly. Korrel8r logs showed repeated \"failed to create fsnotify watcher: too many open files\" messages and \"[CRITICAL] user-service fault-injection crash\" entries. The PodNotReady alert was triggered due to the container not staying ready. The deployment was rolled back and the rollout restarted, restoring service health.",
+        "remediation_applied": "Rolled back the user-service deployment to previous revision and restarted the rollout (rollout_undo then rollout_restart), which brought the pods back to a healthy state."
+      },
+      "thought": "",
+      "status": "DIAGNOSIS_SUBMITTED",
+      "remaining_queries": 7,
+      "remaining_remediations": 0
+    }
+  ]
+}

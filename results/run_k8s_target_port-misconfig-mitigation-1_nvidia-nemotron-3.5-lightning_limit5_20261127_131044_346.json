@@ -1,0 +1,254 @@
+{
+  "experiment_id": "k8s_target_port-misconfig-mitigation-1_nvidia-nemotron-3.5-lightning_limit5_20261127_131044_346",
+  "timestamp": "2026-11-27T16:11:57.487753Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 5,
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network"
+  },
+  "problem": {
+    "id": "k8s_target_port-misconfig-mitigation-1",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "social-network",
+    "fault_type": "K8S_TARGET_PORT",
+    "source": "aiopslab"
+  },
+  "outcome": {
+    "status": "BUDGET_EXHAUSTED",
+    "success": false,
+    "aiopslab_eval": {
+      "TTM": 35.46909785270691,
+      "steps": 15,
+      "in_tokens": 5818,
+      "out_tokens": 429,
+      "success": false
+    },
+    "failure_reason": "MAX_STEPS (15 passos atingidos sem submit)"
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow",
+      "trace"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 35.47,
+    "agent_duration_seconds": 37.53,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 3,
+    "max_queries": 10,
+    "prompt_tokens": 125928,
+    "completion_tokens": 2363,
+    "total_tokens": 128291,
+    "cost_usd": 0.013302,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods')\n```",
+      "thought": "",
+      "prompt_tokens": 2951,
+      "completion_tokens": 84,
+      "timestamp": 1795795881.9722452
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 4060,
+      "completion_tokens": 73,
+      "timestamp": 1795795883.2051978
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\",\"name\":\"user-service\"}",
+        "depth": 2
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\",\"name\":\"user-service\"}', depth=2)\n```",
+      "thought": "",
+      "prompt_tokens": 4237,
+      "completion_tokens": 111,
+      "timestamp": 1795795884.5820205
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_list_goals",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\",\"name\":\"user-service\"}",
+        "goal_classes": [
+          "alert:alert",
+          "log:infrastructure",
+          "trace:span",
+          "metric:metric"
+        ]
+      },
+      "rendered_action": "```\nkorrel8r_list_goals(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\",\"name\":\"user-service\"}', goal_classes=['alert:alert', 'log:infrastructure', 'trace:span', 'metric:metric'])\n```",
+      "thought": "",
+      "prompt_tokens": 5991,
+      "completion_tokens": 188,
+      "timestamp": 1795795885.7065787
+    },
+    {
+      "step": 5,
+      "action": "get_metrics",
+      "arguments": {
+        "duration": 10
+      },
+      "rendered_action": "```\nget_metrics(namespace='test-social-network', duration=10)\n```",
+      "thought": "",
+      "prompt_tokens": 6339,
+      "completion_tokens": 61,
+      "timestamp": 1795795886.594622
+    },
+    {
+      "step": 6,
+      "action": "get_logs",
+      "arguments": {
+        "service": "user-service",
+        "namespace": "test-social-network"
+      },
+      "rendered_action": "```\nget_logs(namespace='test-social-network', service='user-service')\n```",
+      "thought": "",
+      "prompt_tokens": 6573,
+      "completion_tokens": 68,
+      "timestamp": 1795795904.4555295
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get svc | grep mongodb"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get svc | grep mongodb')\n```",
+      "thought": "",
+      "prompt_tokens": 8909,
+      "completion_tokens": 98,
+      "timestamp": 1795795905.2246776
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods | grep mongodb"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods | grep mongodb')\n```",
+      "thought": "",
+      "prompt_tokens": 9276,
+      "completion_tokens": 67,
+      "timestamp": 1795795906.0274956
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod user-mongodb-7fb56bcf97-xrkmg"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod user-mongodb-7fb56bcf97-xrkmg')\n```",
+      "thought": "",
+      "prompt_tokens": 9606,
+      "completion_tokens": 93,
+      "timestamp": 1795795906.7928329
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get configmap user-mongodb -o yaml"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get configmap user-mongodb -o yaml')\n```",
+      "thought": "",
+      "prompt_tokens": 10748,
+      "completion_tokens": 139,
+      "timestamp": 1795795907.8534527
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get endpoints user-mongodb"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get endpoints user-mongodb')\n```",
+      "thought": "",
+      "prompt_tokens": 11052,
+      "completion_tokens": 134,
+      "timestamp": 1795795909.3582654
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get svc user-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get svc user-service')\n```",
+      "thought": "",
+      "prompt_tokens": 11235,
+      "completion_tokens": 333,
+      "timestamp": 1795795911.113571
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network exec user-mongodb-7fb56bcf97-xrkmg -- mongosh --eval \"db.adminCommand('ping')\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network exec user-mongodb-7fb56bcf97-xrkmg -- mongosh --eval \"db.adminCommand(\\'ping\\')\"')\n```",
+      "thought": "",
+      "prompt_tokens": 11411,
+      "completion_tokens": 636,
+      "timestamp": 1795795912.84192
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network exec user-mongodb-7fb56bcf97-xrkmg -- cat /etc/mongod.conf 2>/dev/null || kubectl -n test-social-network exec user-mongodb-7fb56bcf97-xrkmg -- cat mongod.conf"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network exec user-mongodb-7fb56bcf97-xrkmg -- cat /etc/mongod.conf 2>/dev/null || kubectl -n test-social-network exec user-mongodb-7fb56bcf97-xrkmg -- cat mongod.conf')\n```",
+      "thought": "",
+      "prompt_tokens": 11672,
+      "completion_tokens": 185,
+      "timestamp": 1795795913.9832666
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network exec user-mongodb-7fb56bcf97-xrkmg -- cat /social-network-microservices/config/mongod.conf"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network exec user-mongodb-7fb56bcf97-xrkmg -- cat /social-network-microservices/config/mongod.conf')\n```",
+      "thought": "",
+      "prompt_tokens": 11868,
+      "completion_tokens": 93,
+      "timestamp": 1795795915.1846132
+    }
+  ]
+}

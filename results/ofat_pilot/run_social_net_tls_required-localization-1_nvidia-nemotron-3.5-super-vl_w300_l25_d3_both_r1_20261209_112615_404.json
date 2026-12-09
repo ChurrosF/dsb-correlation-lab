@@ -1,0 +1,158 @@
+{
+  "experiment_id": "social_net_tls_required-localization-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_112615_404",
+  "timestamp": "2026-12-09T14:28:26.434732Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_tls_required-localization-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_tls_required-localization-1",
+    "scenario_group": "tls_required",
+    "task_type": "localization",
+    "app": "social-network",
+    "target_service": "url-shorten-mongodb",
+    "fault_type": "TLS_REQUIRED",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "Localization Accuracy": 100.0,
+      "is_subset": true,
+      "success": true,
+      "symptom_service_hit": false,
+      "TTL": 24.497498273849487,
+      "steps": 7,
+      "in_tokens": 17891,
+      "out_tokens": 169
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "trace"
+    ],
+    "submitted_answer": "[\"url-shorten-mongodb\"]"
+  },
+  "timings": {
+    "setup_seconds": 89.69,
+    "agent_duration_seconds": 41.0,
+    "ttd_seconds": null,
+    "ttrc_seconds": 24.5,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 7,
+    "max_steps": 15,
+    "queries_used": 6,
+    "max_queries": 10,
+    "prompt_tokens": 91879,
+    "completion_tokens": 2895,
+    "total_tokens": 94774,
+    "cost_usd": 0.015229,
+    "token_efficiency_ratio": 0.1055
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Pod.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Pod.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "\n",
+      "prompt_tokens": 2487,
+      "completion_tokens": 41,
+      "timestamp": 1796826467.0299258
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7412,
+      "completion_tokens": 226,
+      "timestamp": 1796826472.0940728
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7611,
+      "completion_tokens": 54,
+      "timestamp": 1796826473.9635193
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "trace:span:{resource.k8s.namespace.name=\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='trace:span:{resource.k8s.namespace.name=\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 12288,
+      "completion_tokens": 718,
+      "timestamp": 1796826481.2440493
+    },
+    {
+      "step": 5,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 16383,
+      "completion_tokens": 744,
+      "timestamp": 1796826483.8188744
+    },
+    {
+      "step": 6,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"url-shorten-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"url-shorten-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 20697,
+      "completion_tokens": 93,
+      "timestamp": 1796826485.1861656
+    },
+    {
+      "step": 7,
+      "action": "submit",
+      "arguments": {
+        "answer": "[\"url-shorten-mongodb\"]"
+      },
+      "rendered_action": "```\nsubmit(['[\"url-shorten-mongodb\"]'])\n```",
+      "thought": "",
+      "prompt_tokens": 25001,
+      "completion_tokens": 1019,
+      "timestamp": 1796826489.9346206
+    }
+  ]
+}

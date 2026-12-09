@@ -1,0 +1,133 @@
+{
+  "experiment_id": "social_net_wrong_target_port-analysis-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_122729_956",
+  "timestamp": "2026-12-09T15:27:52.266964Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_wrong_target_port-analysis-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_wrong_target_port-analysis-1",
+    "scenario_group": "wrong_target_port",
+    "task_type": "analysis",
+    "app": "social-network",
+    "target_service": "text-service",
+    "fault_type": "WRONG_TARGET_PORT",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "FAILED",
+    "success": false,
+    "aiopslab_eval": {
+      "system_level_correct": false,
+      "fault_type_correct": true,
+      "success": false,
+      "TTA": 7.051589727401733,
+      "steps": 5,
+      "in_tokens": 11233,
+      "out_tokens": 123
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log"
+    ],
+    "submitted_answer": "{\"system_level\": \"Operating System\", \"fault_type\": \"Misconfiguration\"}"
+  },
+  "timings": {
+    "setup_seconds": 15.11,
+    "agent_duration_seconds": 7.19,
+    "ttd_seconds": null,
+    "ttrc_seconds": 7.05,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 5,
+    "max_steps": 15,
+    "queries_used": 4,
+    "max_queries": 10,
+    "prompt_tokens": 46604,
+    "completion_tokens": 673,
+    "total_tokens": 47277,
+    "cost_usd": 0.007327,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 2692,
+      "completion_tokens": 103,
+      "timestamp": 1796830067.2874265
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7244,
+      "completion_tokens": 100,
+      "timestamp": 1796830068.4157014
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Event.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7441,
+      "completion_tokens": 61,
+      "timestamp": 1796830069.2962732
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 12576,
+      "completion_tokens": 157,
+      "timestamp": 1796830070.6898894
+    },
+    {
+      "step": 5,
+      "action": "submit",
+      "arguments": {
+        "system_level": "Operating System",
+        "fault_type": "Misconfiguration"
+      },
+      "rendered_action": "```\nsubmit({'system_level': 'Operating System', 'fault_type': 'Misconfiguration'})\n```",
+      "thought": "",
+      "prompt_tokens": 16651,
+      "completion_tokens": 252,
+      "timestamp": 1796830072.1250327
+    }
+  ]
+}

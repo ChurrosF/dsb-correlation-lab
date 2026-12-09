@@ -1,0 +1,118 @@
+{
+  "experiment_id": "social_net_missing_configmap_key-localization-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_115922_834",
+  "timestamp": "2026-12-09T14:59:41.799638Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_missing_configmap_key-localization-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_missing_configmap_key-localization-1",
+    "scenario_group": "missing_configmap_key",
+    "task_type": "localization",
+    "app": "social-network",
+    "target_service": "user-mention-service",
+    "fault_type": "MISSING_CONFIGMAP_KEY",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "Localization Accuracy": 100.0,
+      "is_subset": true,
+      "success": true,
+      "TTL": 7.50378942489624,
+      "steps": 4,
+      "in_tokens": 4882,
+      "out_tokens": 112
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "k8s"
+    ],
+    "submitted_answer": "user-mention-service"
+  },
+  "timings": {
+    "setup_seconds": 10.83,
+    "agent_duration_seconds": 8.14,
+    "ttd_seconds": null,
+    "ttrc_seconds": 7.5,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 4,
+    "max_steps": 15,
+    "queries_used": 1,
+    "max_queries": 10,
+    "prompt_tokens": 26332,
+    "completion_tokens": 559,
+    "total_tokens": 26891,
+    "cost_usd": 0.004229,
+    "token_efficiency_ratio": 0.3719
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 2486,
+      "completion_tokens": 183,
+      "timestamp": 1796828375.2175486
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods --no-headers | awk '{print $1, $2, $3, $4, $5}'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network get pods --no-headers | awk '{print $1, $2, $3, $4, $5}'\")\n```",
+      "thought": "",
+      "prompt_tokens": 7039,
+      "completion_tokens": 105,
+      "timestamp": 1796828376.2844644
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod user-mention-service-665556b44d-q9x44 2>&1 | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod user-mention-service-665556b44d-q9x44 2>&1 | tail -40')\n```",
+      "thought": "",
+      "prompt_tokens": 8029,
+      "completion_tokens": 139,
+      "timestamp": 1796828377.4233937
+    },
+    {
+      "step": 4,
+      "action": "submit",
+      "arguments": {
+        "answer": "user-mention-service"
+      },
+      "rendered_action": "```\nsubmit(['user-mention-service'])\n```",
+      "thought": "",
+      "prompt_tokens": 8778,
+      "completion_tokens": 132,
+      "timestamp": 1796828381.1684797
+    }
+  ]
+}

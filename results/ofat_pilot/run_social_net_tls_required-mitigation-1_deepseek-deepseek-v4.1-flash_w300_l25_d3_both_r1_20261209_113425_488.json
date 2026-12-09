@@ -1,0 +1,246 @@
+{
+  "experiment_id": "social_net_tls_required-mitigation-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_113425_488",
+  "timestamp": "2026-12-09T14:36:12.266149Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_tls_required-mitigation-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_tls_required-mitigation-1",
+    "scenario_group": "tls_required",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "url-shorten-mongodb",
+    "fault_type": "TLS_REQUIRED",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "success": true,
+      "TTM": 52.894925594329834,
+      "steps": 15,
+      "in_tokens": 10830,
+      "out_tokens": 777
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 43.17,
+    "agent_duration_seconds": 63.61,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": 52.89
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 0,
+    "max_queries": 10,
+    "prompt_tokens": 186682,
+    "completion_tokens": 2517,
+    "total_tokens": 189199,
+    "cost_usd": 0.038064,
+    "token_efficiency_ratio": 0.0529
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 2319,
+      "completion_tokens": 75,
+      "timestamp": 1796826910.1935709
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40')\n```",
+      "thought": "",
+      "prompt_tokens": 3980,
+      "completion_tokens": 176,
+      "timestamp": 1796826911.9593632
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy url-shorten-service url-shorten-mongodb -o yaml | head -120"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deploy url-shorten-service url-shorten-mongodb -o yaml | head -120')\n```",
+      "thought": "",
+      "prompt_tokens": 5685,
+      "completion_tokens": 126,
+      "timestamp": 1796826913.4629343
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network logs deploy/url-shorten-service --tail=40; echo \"=== MONGO ===\"; kubectl -n test-social-network logs deploy/url-shorten-mongodb --tail=40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network logs deploy/url-shorten-service --tail=40; echo \"=== MONGO ===\"; kubectl -n test-social-network logs deploy/url-shorten-mongodb --tail=40')\n```",
+      "thought": "",
+      "prompt_tokens": 6881,
+      "completion_tokens": 197,
+      "timestamp": 1796826915.0049484
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy url-shorten-mongodb -o yaml | sed -n '40,140p'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network get deploy url-shorten-mongodb -o yaml | sed -n '40,140p'\")\n```",
+      "thought": "",
+      "prompt_tokens": 11611,
+      "completion_tokens": 169,
+      "timestamp": 1796826916.676896
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get cm url-shorten-mongodb -o yaml; echo \"=== SERVICE CM ===\"; kubectl -n test-social-network get cm url-shorten-service -o yaml"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get cm url-shorten-mongodb -o yaml; echo \"=== SERVICE CM ===\"; kubectl -n test-social-network get cm url-shorten-service -o yaml')\n```",
+      "thought": "",
+      "prompt_tokens": 12261,
+      "completion_tokens": 165,
+      "timestamp": 1796826918.0764337
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "for cm in user-mongodb post-storage-mongodb social-graph-mongodb media-mongodb user-timeline-mongodb; do echo \"=== $cm ===\"; kubectl -n test-social-network get cm $cm -o jsonpath='{.data.mongod\\.conf}' 2>/dev/null; echo; done"
+      },
+      "rendered_action": "```\nexec_shell('for cm in user-mongodb post-storage-mongodb social-graph-mongodb media-mongodb user-timeline-mongodb; do echo \"=== $cm ===\"; kubectl -n test-social-network get cm $cm -o jsonpath=\\'{.data.mongod\\\\.conf}\\' 2>/dev/null; echo; done')\n```",
+      "thought": "",
+      "prompt_tokens": 15096,
+      "completion_tokens": 262,
+      "timestamp": 1796826920.177499
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "for cm in user-mongodb post-storage-mongodb social-graph-mongodb media-mongodb user-timeline-mongodb; do echo \"=== $cm ===\"; kubectl -n test-social-network get cm $cm -o jsonpath='{.data}' 2>/dev/null | head -c 400; echo; done; echo \"=== user-mongodb deploy mounts ===\"; kubectl -n test-social-network get deploy user-mongodb -o jsonpath='{.spec.template.spec.volumes}'; echo; kubectl -n test-social-network get deploy user-mongodb -o jsonpath='{.spec.template.spec.containers[0].command}'"
+      },
+      "rendered_action": "```\nexec_shell('for cm in user-mongodb post-storage-mongodb social-graph-mongodb media-mongodb user-timeline-mongodb; do echo \"=== $cm ===\"; kubectl -n test-social-network get cm $cm -o jsonpath=\\'{.data}\\' 2>/dev/null | head -c 400; echo; done; echo \"=== user-mongodb deploy mounts ===\"; kubectl -n test-social-network get deploy user-mongodb -o jsonpath=\\'{.spec.template.spec.volumes}\\'; echo; kubectl -n test-social-network get deploy user-mongodb -o jsonpath=\\'{.spec.template.spec.containers[0].command}\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 15324,
+      "completion_tokens": 343,
+      "timestamp": 1796826922.9551158
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get cm user-mongodb -o yaml; echo \"=== deploy ===\"; kubectl -n test-social-network get deploy user-mongodb -o yaml | sed -n '30,90p'"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get cm user-mongodb -o yaml; echo \"=== deploy ===\"; kubectl -n test-social-network get deploy user-mongodb -o yaml | sed -n \\'30,90p\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 15599,
+      "completion_tokens": 96,
+      "timestamp": 1796826923.9192274
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get cm user-mongodb -o yaml"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get cm user-mongodb -o yaml')\n```",
+      "thought": "",
+      "prompt_tokens": 15777,
+      "completion_tokens": 95,
+      "timestamp": 1796826925.1947174
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network patch cm url-shorten-mongodb --type merge -p '{\"data\":{\"mongod.conf\":\"net:\\n  tls:\\n    mode: disabled\\n\"}}' && kubectl -n test-social-network get cm url-shorten-mongodb -o jsonpath='{.data.mongod\\.conf}'"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network patch cm url-shorten-mongodb --type merge -p \\'{\"data\":{\"mongod.conf\":\"net:\\\\n  tls:\\\\n    mode: disabled\\\\n\"}}\\' && kubectl -n test-social-network get cm url-shorten-mongodb -o jsonpath=\\'{.data.mongod\\\\.conf}\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 16068,
+      "completion_tokens": 178,
+      "timestamp": 1796826926.796051
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "printf 'net:\\n  tls:\\n    mode: disabled\\n' > /tmp/mongod.conf; cat /tmp/mongod.conf"
+      },
+      "rendered_action": "```\nexec_shell(\"printf 'net:\\\\n  tls:\\\\n    mode: disabled\\\\n' > /tmp/mongod.conf; cat /tmp/mongod.conf\")\n```",
+      "thought": "",
+      "prompt_tokens": 16267,
+      "completion_tokens": 194,
+      "timestamp": 1796826928.5550525
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "python3 -c \"open('/tmp/mongod.conf','w').write('net:\\n  tls:\\n    mode: disabled\\n')\"; cat /tmp/mongod.conf"
+      },
+      "rendered_action": "```\nexec_shell('python3 -c \"open(\\'/tmp/mongod.conf\\',\\'w\\').write(\\'net:\\\\n  tls:\\\\n    mode: disabled\\\\n\\')\"; cat /tmp/mongod.conf')\n```",
+      "thought": "",
+      "prompt_tokens": 16415,
+      "completion_tokens": 218,
+      "timestamp": 1796826933.3057582
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network create cm url-shorten-mongodb --from-file=mongod.conf=/tmp/mongod.conf --dry-run=client -o yaml | kubectl apply -f -; kubectl -n test-social-network get cm url-shorten-mongodb -o jsonpath='{.data.mongod\\.conf}'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network create cm url-shorten-mongodb --from-file=mongod.conf=/tmp/mongod.conf --dry-run=client -o yaml | kubectl apply -f -; kubectl -n test-social-network get cm url-shorten-mongodb -o jsonpath='{.data.mongod\\\\.conf}'\")\n```",
+      "thought": "",
+      "prompt_tokens": 16570,
+      "completion_tokens": 123,
+      "timestamp": 1796826934.5033703
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network rollout restart deploy/url-shorten-mongodb; sleep 25; kubectl -n test-social-network get pods -l service=url-shorten-mongodb"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network rollout restart deploy/url-shorten-mongodb; sleep 25; kubectl -n test-social-network get pods -l service=url-shorten-mongodb')\n```",
+      "thought": "",
+      "prompt_tokens": 16829,
+      "completion_tokens": 100,
+      "timestamp": 1796826936.2694814
+    }
+  ]
+}

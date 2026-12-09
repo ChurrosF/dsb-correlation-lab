@@ -1,0 +1,184 @@
+{
+  "experiment_id": "pod_kill_nvidia-nemotron-3.5-lightning_limit5_20261120_131300_543",
+  "timestamp": "2026-11-20T16:15:34.278439Z",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "korrel8r_object_limit": 5,
+    "max_turns": 10,
+    "max_queries": 10,
+    "max_remediations": 2
+  },
+  "scenario": {
+    "name": "pod_kill",
+    "target_service": "user-service",
+    "fault_type": "POD_CRASHLOOP"
+  },
+  "outcome": {
+    "status": "BUDGET_EXHAUSTED",
+    "success": false,
+    "failure_reason": "MAX_TURNS (10 turnos atingidos)"
+  },
+  "causal_accuracy": {
+    "component_hit": false,
+    "fault_match": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow",
+      "trace"
+    ],
+    "hallucinated_component": false,
+    "submitted_component": "",
+    "submitted_fault_category": "",
+    "submitted_explanation": ""
+  },
+  "timings": {
+    "ttd_seconds": 122.06,
+    "ttrc_seconds": null,
+    "ttr_seconds": null,
+    "ttrec_seconds": 148.84
+  },
+  "efficiency": {
+    "turns_used": 10,
+    "max_turns": 10,
+    "queries_used": 6,
+    "max_queries": 10,
+    "remediations_used": 0,
+    "max_remediations": 2,
+    "prompt_tokens": 111647,
+    "completion_tokens": 524,
+    "total_tokens": 112171,
+    "cost_usd": 0.011322,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "turn": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"default\"}",
+        "depth": 2
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 9,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 2,
+      "action": "korrel8r_goals",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"default\"}",
+        "goal_classes": [
+          "alert:alert",
+          "log:infrastructure",
+          "trace:span",
+          "metric:metric",
+          "netflow:network"
+        ]
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 8,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:infrastructure:{\"namespace\":\"default\",\"labels\":{\"service\":\"compose-post-service\"}}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 7,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 4,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "deployment",
+        "name": "compose-post-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 7,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 5,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:infrastructure:{\"namespace\":\"default\",\"labels\":{\"service\":\"home-timeline-service\"}}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 6,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 6,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "deployment",
+        "name": "home-timeline-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 6,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 7,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:infrastructure:{\"namespace\":\"default\",\"labels\":{\"service\":\"home-timeline-redis\"}}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 5,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 8,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "deployment",
+        "name": "home-timeline-redis",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 5,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 9,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:infrastructure:{\"namespace\":\"default\",\"labels\":{\"service\":\"jaeger\"}}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 4,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 10,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "deployment",
+        "name": "jaeger",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 4,
+      "remaining_remediations": 2
+    }
+  ]
+}

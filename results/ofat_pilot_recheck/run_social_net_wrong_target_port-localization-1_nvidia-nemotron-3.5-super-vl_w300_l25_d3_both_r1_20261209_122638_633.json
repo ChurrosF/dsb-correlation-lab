@@ -1,0 +1,133 @@
+{
+  "experiment_id": "social_net_wrong_target_port-localization-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_122638_633",
+  "timestamp": "2026-12-09T15:26:59.313108Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_wrong_target_port-localization-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_wrong_target_port-localization-1",
+    "scenario_group": "wrong_target_port",
+    "task_type": "localization",
+    "app": "social-network",
+    "target_service": "text-service",
+    "fault_type": "WRONG_TARGET_PORT",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "Localization Accuracy": 100.0,
+      "is_subset": true,
+      "success": true,
+      "TTL": 8.40573263168335,
+      "steps": 5,
+      "in_tokens": 9927,
+      "out_tokens": 113
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log"
+    ],
+    "submitted_answer": "[\"text-service\"]"
+  },
+  "timings": {
+    "setup_seconds": 12.12,
+    "agent_duration_seconds": 8.56,
+    "ttd_seconds": null,
+    "ttrc_seconds": 8.41,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 5,
+    "max_steps": 15,
+    "queries_used": 3,
+    "max_queries": 10,
+    "prompt_tokens": 39219,
+    "completion_tokens": 816,
+    "total_tokens": 40035,
+    "cost_usd": 0.006291,
+    "token_efficiency_ratio": 0.2498
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deployments,pods,services 2>&1 | head -100",
+        "timeout": "30"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deployments,pods,services 2>&1 | head -100')\n```",
+      "thought": "",
+      "prompt_tokens": 2484,
+      "completion_tokens": 253,
+      "timestamp": 1796830012.5155368
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 5449,
+      "completion_tokens": 70,
+      "timestamp": 1796830014.2836776
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Event.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 5647,
+      "completion_tokens": 66,
+      "timestamp": 1796830015.5759466
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 10782,
+      "completion_tokens": 166,
+      "timestamp": 1796830017.0905933
+    },
+    {
+      "step": 5,
+      "action": "submit",
+      "arguments": {
+        "answer": "[\"text-service\"]"
+      },
+      "rendered_action": "```\nsubmit(['[\"text-service\"]'])\n```",
+      "thought": "",
+      "prompt_tokens": 14857,
+      "completion_tokens": 261,
+      "timestamp": 1796830019.1634853
+    }
+  ]
+}

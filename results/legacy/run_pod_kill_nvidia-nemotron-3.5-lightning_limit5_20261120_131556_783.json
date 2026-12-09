@@ -1,0 +1,157 @@
+{
+  "experiment_id": "pod_kill_nvidia-nemotron-3.5-lightning_limit5_20261120_131556_783",
+  "timestamp": "2026-11-20T16:16:26.658840Z",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "korrel8r_object_limit": 5,
+    "max_turns": 10,
+    "max_queries": 10,
+    "max_remediations": 2
+  },
+  "scenario": {
+    "name": "pod_kill",
+    "target_service": "user-service",
+    "fault_type": "POD_CRASHLOOP"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "component_hit": true,
+    "fault_match": true,
+    "evidence_domains": [
+      "k8s",
+      "log",
+      "metric",
+      "netflow"
+    ],
+    "hallucinated_component": false,
+    "submitted_component": "user-service",
+    "submitted_fault_category": "POD_CRASHLOOP",
+    "submitted_explanation": "The user-service Deployment runs a container that executes `sh -c echo '[CRITICAL] user-service fault-injection crash'; sleep 5; exit 1`, causing the container to crash immediately after start. Korrel8r neighbour analysis linked the PodNotReady alert to this Deployment, showing crash-loop events and metric spikes. A rollout_restart did not resolve the issue, but rolling back the Deployment via `rollout_undo` restored service health, confirming the faulty container code as root cause."
+  },
+  "timings": {
+    "ttd_seconds": 8.54,
+    "ttrc_seconds": 28.6,
+    "ttr_seconds": 24.37,
+    "ttrec_seconds": 28.6
+  },
+  "efficiency": {
+    "turns_used": 8,
+    "max_turns": 10,
+    "queries_used": 3,
+    "max_queries": 10,
+    "remediations_used": 2,
+    "max_remediations": 2,
+    "prompt_tokens": 53790,
+    "completion_tokens": 1796,
+    "total_tokens": 55586,
+    "cost_usd": 0.005918,
+    "token_efficiency_ratio": 0.1799
+  },
+  "trajectory": [
+    {
+      "turn": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Pod.v1:{\"namespace\":\"default\",\"name\":\"user-service-d649fc64d-vfxgd\"}",
+        "depth": 2
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 9,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 2,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"default\",\"name\":\"user-service\"}",
+        "depth": 2
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 8,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"default\",\"fields\":{\"involvedObject.apiVersion\":\"v1\",\"involvedObject.kind\":\"Pod\",\"involvedObject.name\":\"user-service-d649fc64d-kbx9n\",\"involvedObject.namespace\":\"default\"}}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 7,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 4,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "pod",
+        "name": "user-service-d649fc64d-vfxgd",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 7,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 5,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "deployment",
+        "name": "user-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 7,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 6,
+      "action": "k8s_remediate",
+      "arguments": {
+        "action": "rollout_restart",
+        "target_resource": "user-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "NOT_RECOVERED",
+      "remaining_queries": 7,
+      "remaining_remediations": 1
+    },
+    {
+      "turn": 7,
+      "action": "k8s_remediate",
+      "arguments": {
+        "action": "rollout_undo",
+        "target_resource": "user-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "RECOVERED",
+      "remaining_queries": 7,
+      "remaining_remediations": 0
+    },
+    {
+      "turn": 8,
+      "action": "submit_final_diagnosis",
+      "arguments": {
+        "root_cause_component": "user-service",
+        "fault_category": "POD_CRASHLOOP",
+        "explanation": "The user-service Deployment runs a container that executes `sh -c echo '[CRITICAL] user-service fault-injection crash'; sleep 5; exit 1`, causing the container to crash immediately after start. Korrel8r neighbour analysis linked the PodNotReady alert to this Deployment, showing crash-loop events and metric spikes. A rollout_restart did not resolve the issue, but rolling back the Deployment via `rollout_undo` restored service health, confirming the faulty container code as root cause.",
+        "remediation_applied": "Executed `k8s_remediate` with action rollout_undo on deployment user-service, which reverted to the previous stable revision and brought the service back to a healthy state."
+      },
+      "thought": "",
+      "status": "DIAGNOSIS_SUBMITTED",
+      "remaining_queries": 7,
+      "remaining_remediations": 0
+    }
+  ]
+}

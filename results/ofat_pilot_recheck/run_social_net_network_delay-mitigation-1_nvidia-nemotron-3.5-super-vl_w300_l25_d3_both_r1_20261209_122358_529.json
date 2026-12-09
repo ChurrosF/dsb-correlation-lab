@@ -1,0 +1,251 @@
+{
+  "experiment_id": "social_net_network_delay-mitigation-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_122358_529",
+  "timestamp": "2026-12-09T15:25:31.125466Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_network_delay-mitigation-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_network_delay-mitigation-1",
+    "scenario_group": "network_delay",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "text-service",
+    "fault_type": "NETWORK_DELAY",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "BUDGET_EXHAUSTED",
+    "success": false,
+    "aiopslab_eval": {
+      "success": false,
+      "TTM": 55.730229139328,
+      "steps": 15,
+      "in_tokens": 17557,
+      "out_tokens": 509
+    },
+    "failure_reason": "MAX_STEPS (15 passos atingidos sem submit)"
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 33.16,
+    "agent_duration_seconds": 59.43,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 8,
+    "max_queries": 10,
+    "prompt_tokens": 279569,
+    "completion_tokens": 2924,
+    "total_tokens": 282493,
+    "cost_usd": 0.043397,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "\n\n",
+      "prompt_tokens": 2416,
+      "completion_tokens": 37,
+      "timestamp": 1796829872.3812912
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 2613,
+      "completion_tokens": 65,
+      "timestamp": 1796829873.446368
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Pod.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Pod.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7165,
+      "completion_tokens": 73,
+      "timestamp": 1796829875.1779888
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Event.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 12003,
+      "completion_tokens": 72,
+      "timestamp": 1796829876.883172
+    },
+    {
+      "step": 5,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Pod.v1:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Pod.v1:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 17138,
+      "completion_tokens": 238,
+      "timestamp": 1796829879.8463237
+    },
+    {
+      "step": 6,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 19271,
+      "completion_tokens": 130,
+      "timestamp": 1796829882.3399177
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l service=text-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l service=text-service')\n```",
+      "thought": "",
+      "prompt_tokens": 23335,
+      "completion_tokens": 281,
+      "timestamp": 1796829888.0592377
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- cat /proc/self/limits 2>/dev/null || kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- ulimit -n 2>/dev/null"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- cat /proc/self/limits 2>/dev/null || kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- ulimit -n 2>/dev/null')\n```",
+      "thought": "",
+      "prompt_tokens": 23498,
+      "completion_tokens": 210,
+      "timestamp": 1796829889.8770452
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get svc text-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get svc text-service')\n```",
+      "thought": "",
+      "prompt_tokens": 23942,
+      "completion_tokens": 147,
+      "timestamp": 1796829892.0403268
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- curl -s -o /dev/null -w \"%{http_code}\" http://localhost:9090/ 2>&1 || echo \"Falha na conexão\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network exec text-service-cdc986b98-5smsh -- curl -s -o /dev/null -w \"%{http_code}\" http://localhost:9090/ 2>&1 || echo \"Falha na conexão\"')\n```",
+      "thought": "",
+      "prompt_tokens": 24116,
+      "completion_tokens": 309,
+      "timestamp": 1796829894.4724348
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l service=text-service -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l service=text-service -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 24397,
+      "completion_tokens": 358,
+      "timestamp": 1796829903.3662112
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods --field-selector=status.phase!=Running"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods --field-selector=status.phase!=Running')\n```",
+      "thought": "",
+      "prompt_tokens": 24609,
+      "completion_tokens": 168,
+      "timestamp": 1796829905.5794747
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network run test-curl --image=curlimages/curl:latest --rm -i --restart=Never -- curl -s -o /dev/null -w \"%{http_code}\" http://text-service:9090/ --max-time 5 2>&1 || echo \"Falha\"",
+        "timeout": "30"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network run test-curl --image=curlimages/curl:latest --rm -i --restart=Never -- curl -s -o /dev/null -w \"%{http_code}\" http://text-service:9090/ --max-time 5 2>&1 || echo \"Falha\"')\n```",
+      "thought": "",
+      "prompt_tokens": 24741,
+      "completion_tokens": 249,
+      "timestamp": 1796829907.786082
+    },
+    {
+      "step": 14,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"},\"body\":\"Connection refused\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"text-service\"},\"body\":\"Connection refused\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 24995,
+      "completion_tokens": 122,
+      "timestamp": 1796829924.6559029
+    },
+    {
+      "step": 15,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"compose-post-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"compose-post-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 25330,
+      "completion_tokens": 465,
+      "timestamp": 1796829927.2177474
+    }
+  ]
+}

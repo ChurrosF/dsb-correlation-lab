@@ -1,0 +1,45 @@
+openrouter:
+  base_url: "https://openrouter.ai/api/v1"
+  default_model: "nvidia/nemotron-3.5-lightning"
+  site_url: "https://github.com/delimitrou/DeathStarBench"
+  app_name: "Korrel8r-AIOpsLab-Benchmark"
+  # Preços aproximados por 1M tokens (prompt / completion) para estimativa de custo
+  pricing_per_million:
+    "nvidia/nemotron-3.5-lightning": [0.10, 0.30]
+    "nvidia/nemotron-3.5-lightning:free": [0.00, 0.00]
+    "nvidia/nemotron-3.5-super-vl": [0.15, 0.50]
+    "deepseek/deepseek-v4.1-flash": [0.195, 0.66]
+    "google/gemini-2.5-flash": [0.15, 0.60]
+    "google/gemini-2.5-pro": [1.25, 10.00]
+    "anthropic/claude-3.5-sonnet": [3.00, 15.00]
+    "deepseek/deepseek-chat": [0.27, 1.10]
+    "meta-llama/llama-3.3-70b-instruct": [0.12, 0.30]
+    "openai/gpt-4o-mini": [0.15, 0.60]
+
+limits:
+  max_steps: 15
+  max_korrel8r_queries: 10
+  max_remediation_retries: 2
+  session_timeout_seconds: 240
+
+korrel8r:
+  endpoint: "http://localhost:9080"
+  k8s_proxy_path: "/api/v1/namespaces/observability/services/http:korrel8r:8080/proxy/api/v1alpha1"
+  default_object_limit: 25
+  window_seconds: 300
+  since_minutes: 5
+  default_depth: 3
+  default_exploration_mode: "both"
+  timeout_seconds: 30
+
+aiopslab:
+  context: "kind-social-network"
+  app_namespace: "test-social-network"
+  release_name: "social-network"
+  helm_chart_path: "socialNetwork/helm-chart/socialnetwork"
+  observability_namespace: "observability"
+  agent_mode: "korrel8r" # "korrel8r" | "baseline"
+  default_problem: "social_net_pod_crashloop-mitigation-1"
+  stabilization_seconds: 10
+
+results_dir: "results"

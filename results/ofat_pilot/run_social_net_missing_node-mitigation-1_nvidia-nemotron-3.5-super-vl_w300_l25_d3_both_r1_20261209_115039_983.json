@@ -1,0 +1,251 @@
+{
+  "experiment_id": "social_net_missing_node-mitigation-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_115039_983",
+  "timestamp": "2026-12-09T14:51:20.752046Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_missing_node-mitigation-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_missing_node-mitigation-1",
+    "scenario_group": "missing_node",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "user-service",
+    "fault_type": "MISSING_NODE",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "BUDGET_EXHAUSTED",
+    "success": false,
+    "aiopslab_eval": {
+      "success": false,
+      "TTM": 27.133610248565674,
+      "steps": 15,
+      "in_tokens": 22803,
+      "out_tokens": 373
+    },
+    "failure_reason": "MAX_STEPS (15 passos atingidos sem submit)"
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 13.19,
+    "agent_duration_seconds": 27.57,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 6,
+    "max_queries": 10,
+    "prompt_tokens": 278879,
+    "completion_tokens": 2750,
+    "total_tokens": 281629,
+    "cost_usd": 0.043207,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 2416,
+      "completion_tokens": 155,
+      "timestamp": 1796827854.284727
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 2615,
+      "completion_tokens": 74,
+      "timestamp": 1796827855.134756
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Pod.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Pod.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7168,
+      "completion_tokens": 78,
+      "timestamp": 1796827856.3796465
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Event.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 12008,
+      "completion_tokens": 72,
+      "timestamp": 1796827857.591124
+    },
+    {
+      "step": 5,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 17262,
+      "completion_tokens": 189,
+      "timestamp": 1796827859.3009267
+    },
+    {
+      "step": 6,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "metric:metric:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='metric:metric:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 21380,
+      "completion_tokens": 755,
+      "timestamp": 1796827865.0330484
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get pods -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl get pods -n test-social-network')\n```",
+      "thought": "",
+      "prompt_tokens": 21642,
+      "completion_tokens": 110,
+      "timestamp": 1796827866.4228215
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl describe pod user-service-5f64784c6c-rsnzk -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl describe pod user-service-5f64784c6c-rsnzk -n test-social-network')\n```",
+      "thought": "",
+      "prompt_tokens": 23009,
+      "completion_tokens": 337,
+      "timestamp": 1796827868.1916442
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get nodes -n test-social-network --show-labels"
+      },
+      "rendered_action": "```\nexec_shell('kubectl get nodes -n test-social-network --show-labels')\n```",
+      "thought": "",
+      "prompt_tokens": 23791,
+      "completion_tokens": 112,
+      "timestamp": 1796827869.3494878
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get deployments -n test-social-network -o yaml | grep -A5 \"nodeSelector\\|nodeAffinity\\|extra-node\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl get deployments -n test-social-network -o yaml | grep -A5 \"nodeSelector\\\\|nodeAffinity\\\\|extra-node\"')\n```",
+      "thought": "",
+      "prompt_tokens": 24002,
+      "completion_tokens": 304,
+      "timestamp": 1796827871.5805974
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get deployments -n test-social-network -o yaml | grep -B10 \"kubernetes.io/hostname: extra-node\" | grep \"name:\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl get deployments -n test-social-network -o yaml | grep -B10 \"kubernetes.io/hostname: extra-node\" | grep \"name:\"')\n```",
+      "thought": "",
+      "prompt_tokens": 24182,
+      "completion_tokens": 146,
+      "timestamp": 1796827873.0407941
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl label node social-network-control-plane kubernetes.io/hostname=extra-node --overwrite"
+      },
+      "rendered_action": "```\nexec_shell('kubectl label node social-network-control-plane kubernetes.io/hostname=extra-node --overwrite')\n```",
+      "thought": "",
+      "prompt_tokens": 24341,
+      "completion_tokens": 148,
+      "timestamp": 1796827874.2513897
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get pods -n test-social-network | grep -E \"Pending|Terminating\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl get pods -n test-social-network | grep -E \"Pending|Terminating\"')\n```",
+      "thought": "",
+      "prompt_tokens": 24471,
+      "completion_tokens": 97,
+      "timestamp": 1796827877.949274
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl describe pod user-memcached-6df64796d7-2mnrt -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl describe pod user-memcached-6df64796d7-2mnrt -n test-social-network')\n```",
+      "thought": "",
+      "prompt_tokens": 24873,
+      "completion_tokens": 89,
+      "timestamp": 1796827879.1100006
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl describe node social-network-control-plane"
+      },
+      "rendered_action": "```\nexec_shell('kubectl describe node social-network-control-plane')\n```",
+      "thought": "",
+      "prompt_tokens": 25719,
+      "completion_tokens": 84,
+      "timestamp": 1796827880.132592
+    }
+  ]
+}

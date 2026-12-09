@@ -1,0 +1,150 @@
+{
+  "experiment_id": "social_net_wrong_target_port-mitigation-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_114007_874",
+  "timestamp": "2026-12-09T14:44:14.438210Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_wrong_target_port-mitigation-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_wrong_target_port-mitigation-1",
+    "scenario_group": "wrong_target_port",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "text-service",
+    "fault_type": "WRONG_TARGET_PORT",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "TIMEOUT",
+    "success": false,
+    "aiopslab_eval": {
+      "success": false,
+      "TTM": 37.033342361450195,
+      "steps": 8,
+      "in_tokens": 6525,
+      "out_tokens": 589
+    },
+    "failure_reason": "TIMEOUT (240s)"
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 209.02,
+    "agent_duration_seconds": 37.53,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 7,
+    "max_steps": 15,
+    "queries_used": 0,
+    "max_queries": 10,
+    "prompt_tokens": 49434,
+    "completion_tokens": 4387,
+    "total_tokens": 53821,
+    "cost_usd": 0.012535,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 2344,
+      "completion_tokens": 71,
+      "timestamp": 1796827418.2721002
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod user-service-79475ff789-v5ms7 | tail -30; echo \"=== EVENTS ===\"; kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod user-service-79475ff789-v5ms7 | tail -30; echo \"=== EVENTS ===\"; kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40')\n```",
+      "thought": "",
+      "prompt_tokens": 5022,
+      "completion_tokens": 156,
+      "timestamp": 1796827422.6973457
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl top nodes 2>/dev/null; echo \"=== NODE ===\"; kubectl describe node social-network-control-plane | grep -A15 \"Allocated resources\"; echo \"=== DEPLOY user-service ===\"; kubectl -n test-social-network get deploy user-service -o yaml | grep -A30 \"resources:\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl top nodes 2>/dev/null; echo \"=== NODE ===\"; kubectl describe node social-network-control-plane | grep -A15 \"Allocated resources\"; echo \"=== DEPLOY user-service ===\"; kubectl -n test-social-network get deploy user-service -o yaml | grep -A30 \"resources:\"')\n```",
+      "thought": "",
+      "prompt_tokens": 7222,
+      "completion_tokens": 309,
+      "timestamp": 1796827425.4367032
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy -o custom-columns='NAME:.metadata.name,REPLICAS:.spec.replicas,READY:.status.readyReplicas,STRATEGY:.spec.strategy.type'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network get deploy -o custom-columns='NAME:.metadata.name,REPLICAS:.spec.replicas,READY:.status.readyReplicas,STRATEGY:.spec.strategy.type'\")\n```",
+      "thought": "",
+      "prompt_tokens": 7804,
+      "completion_tokens": 741,
+      "timestamp": 1796827430.9313192
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get rs -o custom-columns='NAME:.metadata.name,DESIRED:.spec.replicas,READY:.status.readyReplicas,AGE:.metadata.creationTimestamp' | grep -E \"user-service|nginx-thrift|media-service|text-service\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get rs -o custom-columns=\\'NAME:.metadata.name,DESIRED:.spec.replicas,READY:.status.readyReplicas,AGE:.metadata.creationTimestamp\\' | grep -E \"user-service|nginx-thrift|media-service|text-service\"')\n```",
+      "thought": "",
+      "prompt_tokens": 8308,
+      "completion_tokens": 985,
+      "timestamp": 1796827437.8801768
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "for d in user-service nginx-thrift media-service text-service social-graph-service post-storage-service user-timeline-service url-shorten-service user-mention-service unique-id-service media-memcached media-mongodb post-storage-memcached post-storage-mongodb social-graph-mongodb social-graph-redis user-memcached user-mongodb user-timeline-mongodb user-timeline-redis url-shorten-memcached url-shorten-mongodb; do echo \"=== $d ===\"; kubectl -n test-social-network rollout history deploy/$d 2>/dev/null | tail -5; done"
+      },
+      "rendered_action": "```\nexec_shell('for d in user-service nginx-thrift media-service text-service social-graph-service post-storage-service user-timeline-service url-shorten-service user-mention-service unique-id-service media-memcached media-mongodb post-storage-memcached post-storage-mongodb social-graph-mongodb social-graph-redis user-memcached user-mongodb user-timeline-mongodb user-timeline-redis url-shorten-memcached url-shorten-mongodb; do echo \"=== $d ===\"; kubectl -n test-social-network rollout history deploy/$d 2>/dev/null | tail -5; done')\n```",
+      "thought": "",
+      "prompt_tokens": 8765,
+      "completion_tokens": 628,
+      "timestamp": 1796827441.6450446
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "echo \"=== NEW RS (rev2) user-service ===\"; kubectl -n test-social-network get rs user-service-79475ff789 -o jsonpath='{.spec.template.spec.containers[0].resources}'; echo; echo \"=== OLD RS (rev1) user-service ===\"; kubectl -n test-social-network get rs user-service-7b78b9fc9 -o jsonpath='{.spec.template.spec.containers[0].resources}'; echo; echo \"=== NEW RS nginx-thrift ===\"; kubectl -n test-social-network get rs nginx-thrift-74b5d694db -o jsonpath='{.spec.template.spec.containers[0].resources}'; echo; echo \"=== OLD RS nginx-thrift ===\"; kubectl -n test-social-network get rs nginx-thrift-74c46f5754 -o jsonpath='{.spec.template.spec.containers[0].resources}'; echo"
+      },
+      "rendered_action": "```\nexec_shell('echo \"=== NEW RS (rev2) user-service ===\"; kubectl -n test-social-network get rs user-service-79475ff789 -o jsonpath=\\'{.spec.template.spec.containers[0].resources}\\'; echo; echo \"=== OLD RS (rev1) user-service ===\"; kubectl -n test-social-network get rs user-service-7b78b9fc9 -o jsonpath=\\'{.spec.template.spec.containers[0].resources}\\'; echo; echo \"=== NEW RS nginx-thrift ===\"; kubectl -n test-social-network get rs nginx-thrift-74b5d694db -o jsonpath=\\'{.spec.template.spec.containers[0].resources}\\'; echo; echo \"=== OLD RS nginx-thrift ===\"; kubectl -n test-social-network get rs nginx-thrift-74c46f5754 -o jsonpath=\\'{.spec.template.spec.containers[0].resources}\\'; echo')\n```",
+      "thought": "",
+      "prompt_tokens": 9969,
+      "completion_tokens": 1497,
+      "timestamp": 1796827453.0332963
+    }
+  ]
+}

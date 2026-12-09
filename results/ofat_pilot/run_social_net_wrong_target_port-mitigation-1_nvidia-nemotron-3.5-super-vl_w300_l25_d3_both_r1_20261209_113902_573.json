@@ -1,0 +1,250 @@
+{
+  "experiment_id": "social_net_wrong_target_port-mitigation-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_113902_573",
+  "timestamp": "2026-12-09T14:40:04.873388Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_wrong_target_port-mitigation-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_wrong_target_port-mitigation-1",
+    "scenario_group": "wrong_target_port",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "text-service",
+    "fault_type": "WRONG_TARGET_PORT",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "BUDGET_EXHAUSTED",
+    "success": false,
+    "aiopslab_eval": {
+      "success": false,
+      "TTM": 49.9385302066803,
+      "steps": 15,
+      "in_tokens": 20468,
+      "out_tokens": 577
+    },
+    "failure_reason": "MAX_STEPS (15 passos atingidos sem submit)"
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 12.09,
+    "agent_duration_seconds": 50.2,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 5,
+    "max_queries": 10,
+    "prompt_tokens": 254798,
+    "completion_tokens": 7794,
+    "total_tokens": 262592,
+    "cost_usd": 0.042117,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "\n",
+      "prompt_tokens": 2417,
+      "completion_tokens": 37,
+      "timestamp": 1796827155.2714138
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 2615,
+      "completion_tokens": 59,
+      "timestamp": 1796827156.2165842
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods')\n```",
+      "thought": "",
+      "prompt_tokens": 7085,
+      "completion_tokens": 72,
+      "timestamp": 1796827157.2284353
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Event.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 8299,
+      "completion_tokens": 109,
+      "timestamp": 1796827158.3552475
+    },
+    {
+      "step": 5,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 13604,
+      "completion_tokens": 602,
+      "timestamp": 1796827161.2177994
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "sysctl fs.inotify.max_user_watches fs.inotify.max_user_instances 2>/dev/null; echo \"---\"; cat /proc/sys/fs/inotify/max_user_watches 2>/dev/null; echo \"---\"; cat /proc/sys/fs/inotify/max_user_instances 2>/dev/null"
+      },
+      "rendered_action": "```\nexec_shell('sysctl fs.inotify.max_user_watches fs.inotify.max_user_instances 2>/dev/null; echo \"---\"; cat /proc/sys/fs/inotify/max_user_watches 2>/dev/null; echo \"---\"; cat /proc/sys/fs/inotify/max_user_instances 2>/dev/null')\n```",
+      "thought": "",
+      "prompt_tokens": 18023,
+      "completion_tokens": 599,
+      "timestamp": 1796827164.0403674
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network exec user-service-7b78b9fc9-d7jvg -- sh -c \"ulimit -n; cat /proc/self/limits 2>/dev/null | head -20\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network exec user-service-7b78b9fc9-d7jvg -- sh -c \"ulimit -n; cat /proc/self/limits 2>/dev/null | head -20\"')\n```",
+      "thought": "",
+      "prompt_tokens": 18245,
+      "completion_tokens": 757,
+      "timestamp": 1796827168.1673775
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods --show-labels | grep -v \"Running.*1/1\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods --show-labels | grep -v \"Running.*1/1\"')\n```",
+      "thought": "",
+      "prompt_tokens": 18680,
+      "completion_tokens": 298,
+      "timestamp": 1796827170.751518
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "cat /proc/sys/fs/inotify/max_user_watches; echo \"used:\"; find /proc/*/fd -lname inotify 2>/dev/null | wc -l; echo \"---checking inotify watch usage---\"; grep . /proc/*/fdinfo/* 2>/dev/null | grep -c inotify || echo \"0 or permission denied\""
+      },
+      "rendered_action": "```\nexec_shell('cat /proc/sys/fs/inotify/max_user_watches; echo \"used:\"; find /proc/*/fd -lname inotify 2>/dev/null | wc -l; echo \"---checking inotify watch usage---\"; grep . /proc/*/fdinfo/* 2>/dev/null | grep -c inotify || echo \"0 or permission denied\"')\n```",
+      "thought": "",
+      "prompt_tokens": 20683,
+      "completion_tokens": 309,
+      "timestamp": 1796827172.8869855
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network top pods 2>/dev/null; echo \"---nodes---\"; kubectl top nodes 2>/dev/null; echo \"---node describe---\"; kubectl describe node social-network-control-plane 2>/dev/null | grep -A5 -i \"inotify\\|memory\\|pressure\\|condition\" | head -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network top pods 2>/dev/null; echo \"---nodes---\"; kubectl top nodes 2>/dev/null; echo \"---node describe---\"; kubectl describe node social-network-control-plane 2>/dev/null | grep -A5 -i \"inotify\\\\|memory\\\\|pressure\\\\|condition\" | head -40')\n```",
+      "thought": "",
+      "prompt_tokens": 20894,
+      "completion_tokens": 1065,
+      "timestamp": 1796827180.6633213
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "sysctl -w fs.inotify.max_user_watches=1048576 2>&1; sysctl -w fs.inotify.max_user_instances=512 2>&1; sysctl -w fs.inotify.max_queued_events=16384 2>&1"
+      },
+      "rendered_action": "```\nexec_shell('sysctl -w fs.inotify.max_user_watches=1048576 2>&1; sysctl -w fs.inotify.max_user_instances=512 2>&1; sysctl -w fs.inotify.max_queued_events=16384 2>&1')\n```",
+      "thought": "",
+      "prompt_tokens": 22056,
+      "completion_tokens": 1298,
+      "timestamp": 1796827186.6963649
+    },
+    {
+      "step": 12,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"user-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"user-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 22335,
+      "completion_tokens": 1245,
+      "timestamp": 1796827193.134456
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network rollout restart deploy --all"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network rollout restart deploy --all')\n```",
+      "thought": "",
+      "prompt_tokens": 26397,
+      "completion_tokens": 346,
+      "timestamp": 1796827195.3016539
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy -o name | xargs -I {} kubectl -n test-social-network rollout restart {}"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deploy -o name | xargs -I {} kubectl -n test-social-network rollout restart {}')\n```",
+      "thought": "",
+      "prompt_tokens": 26541,
+      "completion_tokens": 932,
+      "timestamp": 1796827199.7306683
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods')\n```",
+      "thought": "",
+      "prompt_tokens": 26924,
+      "completion_tokens": 66,
+      "timestamp": 1796827204.4723415
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+% Requer no preâmbulo: \usepackage[table]{xcolor} \usepackage{booktabs} \usepackage{array}
+\begin{table*}[t]
+\centering
+\caption{Recuperação e consumo médio de recursos no AIOpsLab (SocialNetwork) agrupados por tipo de falha (11 execuções totais).}
+\label{tab:outcomes-by-fault}
+\providecommand{\heat}[2]{\cellcolor{teal!#2!white}#1}
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Condition} & \textbf{Queries}$\downarrow$ & \textbf{Recovered (\%)}$\uparrow$ & \textbf{Diag. (\%)}$\uparrow$ & \textbf{Agent (s)}$\downarrow$ & \textbf{MTTR$^*$ (s)}$\downarrow$ & \textbf{Tokens}$\downarrow$ \\
+\midrule
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\textit{K8s TargetPort Misconfig — Nemotron 3.5 Lightning}\enspace\leaders\hrule height 0.65ex depth -0.55ex\hfill\kern0pt} \\
+Limit 5 & \heat{3.0}{0} & \heat{0\% (0/4)}{0} & \heat{0\% (0/4)}{0} & \heat{39}{32} & -- & \heat{190K}{30} \\
+Limit 100 & \heat{3.0}{0} & \heat{0\% (0/2)}{0} & \heat{0\% (0/2)}{0} & \heat{46}{29} & -- & \heat{789K}{0} \\
+\addlinespace[4pt]
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\textit{Pod CrashLoop — Nemotron 3.5 Lightning}\enspace\leaders\hrule height 0.65ex depth -0.55ex\hfill\kern0pt} \\
+Limit 20 & \heat{2.6}{32} & \heat{100\% (5/5)}{32} & \heat{100\% (5/5)}{32} & \heat{122}{0} & \heat{106}{32} & \heat{146K}{32} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.96\textwidth}{\scriptsize $^*$MTTR calculado apenas sobre execuções recuperadas (excluindo tempo de setup/injeção). Sombreamento mais intenso indica melhor desempenho relativo na métrica.}
+\end{table*}

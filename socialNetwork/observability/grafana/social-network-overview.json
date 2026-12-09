@@ -67,13 +67,13 @@
       },
       "targets": [
         {
-          "expr": "count(kube_pod_info{namespace=\"default\"})",
+          "expr": "count(kube_pod_info{namespace=\"test-social-network\"})",
           "instant": true,
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Pods no namespace default",
+      "title": "Pods no namespace test-social-network",
       "type": "stat"
     },
     {
@@ -122,7 +122,7 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"default\",container!=\"\",container!=\"POD\"}[5m]))",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"test-social-network\",container!=\"\",container!=\"POD\"}[5m]))",
           "instant": false,
           "range": true,
           "refId": "A"
@@ -177,7 +177,7 @@
       },
       "targets": [
         {
-          "expr": "sum(container_memory_working_set_bytes{namespace=\"default\",container!=\"\",container!=\"POD\"})",
+          "expr": "sum(container_memory_working_set_bytes{namespace=\"test-social-network\",container!=\"\",container!=\"POD\"})",
           "instant": false,
           "range": true,
           "refId": "A"
@@ -236,7 +236,7 @@
       },
       "targets": [
         {
-          "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=\"default\"}[1h]))",
+          "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=\"test-social-network\"}[1h]))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -292,7 +292,7 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"default\",container!=\"\",container!=\"POD\",pod=~\"$pod\"}[5m])) by (pod)",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"test-social-network\",container!=\"\",container!=\"POD\",pod=~\"$pod\"}[5m])) by (pod)",
           "legendFormat": "{{pod}}",
           "refId": "A"
         }
@@ -347,7 +347,7 @@
       },
       "targets": [
         {
-          "expr": "sum(container_memory_working_set_bytes{namespace=\"default\",container!=\"\",container!=\"POD\",pod=~\"$pod\"}) by (pod)",
+          "expr": "sum(container_memory_working_set_bytes{namespace=\"test-social-network\",container!=\"\",container!=\"POD\",pod=~\"$pod\"}) by (pod)",
           "legendFormat": "{{pod}}",
           "refId": "A"
         }
@@ -399,7 +399,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (kubernetes_pod_name) (count_over_time({kubernetes_namespace_name=\"default\",kubernetes_pod_name=~\"$pod\"} [5m]))",
+          "expr": "sum by (kubernetes_pod_name) (count_over_time({kubernetes_namespace_name=\"test-social-network\",kubernetes_pod_name=~\"$pod\"} [5m]))",
           "legendFormat": "{{kubernetes_pod_name}}",
           "queryType": "range",
           "refId": "A"
@@ -432,7 +432,7 @@
       },
       "targets": [
         {
-          "expr": "{kubernetes_namespace_name=\"default\",kubernetes_pod_name=~\"$pod\"}",
+          "expr": "{kubernetes_namespace_name=\"test-social-network\",kubernetes_pod_name=~\"$pod\"}",
           "queryType": "range",
           "refId": "A"
         }
@@ -485,7 +485,7 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(container_cpu_usage_seconds_total{namespace=\"default\",container!=\"\",container!=\"POD\"}, pod)",
+        "definition": "label_values(container_cpu_usage_seconds_total{namespace=\"test-social-network\",container!=\"\",container!=\"POD\"}, pod)",
         "hide": 0,
         "includeAll": true,
         "label": "Pod",
@@ -493,7 +493,7 @@
         "name": "pod",
         "options": [],
         "query": {
-          "query": "label_values(container_cpu_usage_seconds_total{namespace=\"default\",container!=\"\",container!=\"POD\"}, pod)",
+          "query": "label_values(container_cpu_usage_seconds_total{namespace=\"test-social-network\",container!=\"\",container!=\"POD\"}, pod)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 2,

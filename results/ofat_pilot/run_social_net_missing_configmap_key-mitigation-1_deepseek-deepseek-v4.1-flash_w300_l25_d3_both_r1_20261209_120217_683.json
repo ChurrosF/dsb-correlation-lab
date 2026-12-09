@@ -1,0 +1,210 @@
+{
+  "experiment_id": "social_net_missing_configmap_key-mitigation-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_120217_683",
+  "timestamp": "2026-12-09T15:03:14.737532Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_missing_configmap_key-mitigation-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_missing_configmap_key-mitigation-1",
+    "scenario_group": "missing_configmap_key",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "user-mention-service",
+    "fault_type": "MISSING_CONFIGMAP_KEY",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "success": true,
+      "TTM": 45.664684772491455,
+      "steps": 12,
+      "in_tokens": 9265,
+      "out_tokens": 496
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [],
+    "submitted_answer": "Root cause: the user-mention-service Deployment referenced a non-existent ConfigMap key via env var USER_MENTION_REQUIRED_KEY (configMapKeyRef key 'required-feature-config' in ConfigMap 'user-mention-service'), causing CreateContainerConfigError and a crash-loop of pods (Failed: couldn't find key required-feature-config). This also caused a Pending pod due to insufficient memory from repeated restarts. Mitigation: removed the invalid env var reference with `kubectl set env deployment/user-mention-service USER_MENTION_REQUIRED_KEY-`. The deployment rolled out a healthy pod (1/1 Running, endpoint 10.244.0.133:9090) and all deployments in the namespace are now 1/1 ready."
+  },
+  "timings": {
+    "setup_seconds": 10.83,
+    "agent_duration_seconds": 46.22,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": 45.66
+  },
+  "efficiency": {
+    "steps_used": 12,
+    "max_steps": 15,
+    "queries_used": 0,
+    "max_queries": 10,
+    "prompt_tokens": 134959,
+    "completion_tokens": 1923,
+    "total_tokens": 136882,
+    "cost_usd": 0.027586,
+    "token_efficiency_ratio": 0.0731
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 2344,
+      "completion_tokens": 70,
+      "timestamp": 1796828549.4581263
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40; echo \"---\"; kubectl -n test-social-network describe pod user-mention-service-6794547d9b-v5gxm | tail -30"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40; echo \"---\"; kubectl -n test-social-network describe pod user-mention-service-6794547d9b-v5gxm | tail -30')\n```",
+      "thought": "",
+      "prompt_tokens": 3886,
+      "completion_tokens": 141,
+      "timestamp": 1796828551.0896869
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get configmap user-mention-service -o yaml; echo \"=== DEPLOY ===\"; kubectl -n test-social-network get deploy user-mention-service -o yaml"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get configmap user-mention-service -o yaml; echo \"=== DEPLOY ===\"; kubectl -n test-social-network get deploy user-mention-service -o yaml')\n```",
+      "thought": "",
+      "prompt_tokens": 6301,
+      "completion_tokens": 207,
+      "timestamp": 1796828555.9423625
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network patch deployment user-mention-service --type=json -p='[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/0/env\"}]'"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network patch deployment user-mention-service --type=json -p=\\'[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/0/env\"}]\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 12797,
+      "completion_tokens": 219,
+      "timestamp": 1796828557.8554044
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "cat > /tmp/patch.json <<'EOF'\n[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/0/env\"}]\nEOF\nkubectl -n test-social-network patch deployment user-mention-service --type=json --patch-file=/tmp/patch.json"
+      },
+      "rendered_action": "```\nexec_shell('cat > /tmp/patch.json <<\\'EOF\\'\\n[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/0/env\"}]\\nEOF\\nkubectl -n test-social-network patch deployment user-mention-service --type=json --patch-file=/tmp/patch.json')\n```",
+      "thought": "",
+      "prompt_tokens": 12966,
+      "completion_tokens": 148,
+      "timestamp": 1796828559.5217946
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network set env deployment/user-mention-service USER_MENTION_REQUIRED_KEY-"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network set env deployment/user-mention-service USER_MENTION_REQUIRED_KEY-')\n```",
+      "thought": "",
+      "prompt_tokens": 13159,
+      "completion_tokens": 217,
+      "timestamp": 1796828561.2305224
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "sleep 20; kubectl -n test-social-network get pods -l service=user-mention-service -o wide; echo \"---\"; kubectl -n test-social-network get deploy user-mention-service"
+      },
+      "rendered_action": "```\nexec_shell('sleep 20; kubectl -n test-social-network get pods -l service=user-mention-service -o wide; echo \"---\"; kubectl -n test-social-network get deploy user-mention-service')\n```",
+      "thought": "",
+      "prompt_tokens": 13297,
+      "completion_tokens": 95,
+      "timestamp": 1796828562.5976055
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -l service=user-mention-service; echo \"--- logs ---\"; kubectl -n test-social-network logs -l service=user-mention-service --tail=20; echo \"--- endpoints ---\"; kubectl -n test-social-network get endpoints user-mention-service"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -l service=user-mention-service; echo \"--- logs ---\"; kubectl -n test-social-network logs -l service=user-mention-service --tail=20; echo \"--- endpoints ---\"; kubectl -n test-social-network get endpoints user-mention-service')\n```",
+      "thought": "",
+      "prompt_tokens": 13553,
+      "completion_tokens": 153,
+      "timestamp": 1796828584.3464162
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods | grep -v Running; echo \"=== all healthy if empty above ===\"; kubectl -n test-social-network get deploy | awk 'NR==1 || $2!=$3 || $3!=$4'"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods | grep -v Running; echo \"=== all healthy if empty above ===\"; kubectl -n test-social-network get deploy | awk \\'NR==1 || $2!=$3 || $3!=$4\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 13863,
+      "completion_tokens": 254,
+      "timestamp": 1796828586.5473979
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods --no-headers | grep -v Running"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods --no-headers | grep -v Running')\n```",
+      "thought": "",
+      "prompt_tokens": 14043,
+      "completion_tokens": 73,
+      "timestamp": 1796828590.6562006
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy -o custom-columns=NAME:.metadata.name,READY:.status.readyReplicas,DESIRED:.spec.replicas"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deploy -o custom-columns=NAME:.metadata.name,READY:.status.readyReplicas,DESIRED:.spec.replicas')\n```",
+      "thought": "",
+      "prompt_tokens": 14172,
+      "completion_tokens": 96,
+      "timestamp": 1796828592.0427651
+    },
+    {
+      "step": 12,
+      "action": "submit",
+      "arguments": {
+        "answer": "Root cause: the user-mention-service Deployment referenced a non-existent ConfigMap key via env var USER_MENTION_REQUIRED_KEY (configMapKeyRef key 'required-feature-config' in ConfigMap 'user-mention-service'), causing CreateContainerConfigError and a crash-loop of pods (Failed: couldn't find key required-feature-config). This also caused a Pending pod due to insufficient memory from repeated restarts. Mitigation: removed the invalid env var reference with `kubectl set env deployment/user-mention-service USER_MENTION_REQUIRED_KEY-`. The deployment rolled out a healthy pod (1/1 Running, endpoint 10.244.0.133:9090) and all deployments in the namespace are now 1/1 ready."
+      },
+      "rendered_action": "```\nsubmit()\n```",
+      "thought": "All deployments are healthy (1/1 ready each). The anomaly was resolved.",
+      "prompt_tokens": 14578,
+      "completion_tokens": 250,
+      "timestamp": 1796828594.1869237
+    }
+  ]
+}

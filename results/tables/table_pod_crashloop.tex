@@ -1,0 +1,20 @@
+% Requer no preâmbulo: \usepackage[table]{xcolor} \usepackage{booktabs} \usepackage{array}
+\begin{table*}[t]
+\centering
+\caption{Desempenho do agente LLM no AIOpsLab (SocialNetwork) para \texttt{POD\_CRASHLOOP} (5 execuções).}
+\label{tab:fault-pod_crashloop}
+\providecommand{\heat}[2]{\cellcolor{teal!#2!white}#1}
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Condition} & \textbf{Queries}$\downarrow$ & \textbf{Recovered (\%)}$\uparrow$ & \textbf{Diag. (\%)}$\uparrow$ & \textbf{Agent (s)}$\downarrow$ & \textbf{MTTR$^*$ (s)}$\downarrow$ & \textbf{Tokens}$\downarrow$ \\
+\midrule
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\textit{Pod CrashLoop — Nemotron 3.5 Lightning}\enspace\leaders\hrule height 0.65ex depth -0.55ex\hfill\kern0pt} \\
+Limit 20 & \heat{2.6}{32} & \heat{100\% (5/5)}{32} & \heat{100\% (5/5)}{32} & \heat{122}{32} & \heat{106}{32} & \heat{146K}{32} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.96\textwidth}{\scriptsize $^*$MTTR calculado apenas sobre execuções recuperadas (excluindo tempo de setup/injeção). Sombreamento mais intenso indica melhor desempenho relativo na métrica.}
+\end{table*}

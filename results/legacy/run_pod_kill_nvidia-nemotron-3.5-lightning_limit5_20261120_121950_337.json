@@ -1,0 +1,134 @@
+{
+  "experiment_id": "pod_kill_nvidia-nemotron-3.5-lightning_limit5_20261120_121950_337",
+  "timestamp": "2026-11-20T15:23:02.243863Z",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "korrel8r_object_limit": 5,
+    "max_turns": 10,
+    "max_queries": 10,
+    "max_remediations": 2
+  },
+  "scenario": {
+    "name": "pod_kill",
+    "target_service": "user-service",
+    "fault_type": "POD_CRASHLOOP"
+  },
+  "outcome": {
+    "status": "REMEDIATION_FAILED",
+    "success": false,
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "component_hit": false,
+    "fault_match": true,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow"
+    ],
+    "hallucinated_component": true,
+    "submitted_component": "compose-post-service",
+    "submitted_fault_category": "POD_CRASHLOOP",
+    "submitted_explanation": "The compose-post-service pod in namespace default was experiencing a crash loop: kubectl describe showed the container terminated with exit code 255 and reason Unknown, with a restart count of 15. Additionally, the pod's init container (alpine-container) exhibited Back-Off restarts and exit code 128, indicating underlying container startup failures. These symptoms degraded the social network service under load. A rollout restart of the compose-post-service deployment was performed, which successfully recreated healthy pods and restored service health."
+  },
+  "timings": {
+    "ttd_seconds": 124.75,
+    "ttrc_seconds": 187.28,
+    "ttr_seconds": 150.45,
+    "ttrec_seconds": 187.28
+  },
+  "efficiency": {
+    "turns_used": 6,
+    "max_turns": 10,
+    "queries_used": 2,
+    "max_queries": 10,
+    "remediations_used": 1,
+    "max_remediations": 2,
+    "prompt_tokens": 41359,
+    "completion_tokens": 1016,
+    "total_tokens": 42375,
+    "cost_usd": 0.004441,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "turn": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"default\"}",
+        "depth": 2
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 9,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 2,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"default\"}",
+        "depth": 2
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 8,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 3,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "pod",
+        "name": "media-frontend-5f889bcd4d-8dl52",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 8,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 4,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "pod",
+        "name": "compose-post-service-58cf8d8c5-dt649",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 8,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 5,
+      "action": "k8s_remediate",
+      "arguments": {
+        "action": "rollout_restart",
+        "target_resource": "compose-post-service",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "RECOVERED",
+      "remaining_queries": 8,
+      "remaining_remediations": 1
+    },
+    {
+      "turn": 6,
+      "action": "submit_final_diagnosis",
+      "arguments": {
+        "root_cause_component": "compose-post-service",
+        "fault_category": "POD_CRASHLOOP",
+        "explanation": "The compose-post-service pod in namespace default was experiencing a crash loop: kubectl describe showed the container terminated with exit code 255 and reason Unknown, with a restart count of 15. Additionally, the pod's init container (alpine-container) exhibited Back-Off restarts and exit code 128, indicating underlying container startup failures. These symptoms degraded the social network service under load. A rollout restart of the compose-post-service deployment was performed, which successfully recreated healthy pods and restored service health.",
+        "remediation_applied": "rollout_restart of deployment compose-post-service in namespace default"
+      },
+      "thought": "",
+      "status": "DIAGNOSIS_SUBMITTED",
+      "remaining_queries": 8,
+      "remaining_remediations": 1
+    }
+  ]
+}

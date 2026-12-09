@@ -1,0 +1,162 @@
+{
+  "experiment_id": "social_net_missing_configmap_key-analysis-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_120035_653",
+  "timestamp": "2026-12-09T15:01:02.473363Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_missing_configmap_key-analysis-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_missing_configmap_key-analysis-1",
+    "scenario_group": "missing_configmap_key",
+    "task_type": "analysis",
+    "app": "social-network",
+    "target_service": "user-mention-service",
+    "fault_type": "MISSING_CONFIGMAP_KEY",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "FAILED",
+    "success": false,
+    "aiopslab_eval": {
+      "system_level_correct": false,
+      "fault_type_correct": true,
+      "success": false,
+      "TTA": 15.265675067901611,
+      "steps": 7,
+      "in_tokens": 8127,
+      "out_tokens": 317
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log"
+    ],
+    "submitted_answer": "{\"system_level\": \"Application\", \"fault_type\": \"Misconfiguration\"}"
+  },
+  "timings": {
+    "setup_seconds": 10.92,
+    "agent_duration_seconds": 15.9,
+    "ttd_seconds": null,
+    "ttrc_seconds": 15.27,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 7,
+    "max_steps": 15,
+    "queries_used": 2,
+    "max_queries": 10,
+    "prompt_tokens": 58503,
+    "completion_tokens": 1547,
+    "total_tokens": 60050,
+    "cost_usd": 0.012429,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "I'll start by inspecting the cluster state and recent events in the namespace.\n\n",
+      "prompt_tokens": 2608,
+      "completion_tokens": 144,
+      "timestamp": 1796828450.8775988
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod user-mention-service-665556b44d-8jl8r | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod user-mention-service-665556b44d-8jl8r | tail -40')\n```",
+      "thought": "I see a pod in `CreateContainerConfigError`. Let me investigate it.",
+      "prompt_tokens": 4127,
+      "completion_tokens": 115,
+      "timestamp": 1796828452.2841449
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get configmap user-mention-service -o yaml; echo \"---DEPLOYMENTS---\"; kubectl -n test-social-network get deploy | grep mention"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get configmap user-mention-service -o yaml; echo \"---DEPLOYMENTS---\"; kubectl -n test-social-network get deploy | grep mention')\n```",
+      "thought": "The pod fails because the ConfigMap lacks the key `required-feature-config`. Let me inspect the ConfigMap and deployment.",
+      "prompt_tokens": 4835,
+      "completion_tokens": 194,
+      "timestamp": 1796828453.955793
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy -o name | grep mention; echo \"---\"; kubectl -n test-social-network get deploy user-mention-service -o jsonpath='{.spec.template.spec.containers[0].env}'; echo; echo \"---RS---\"; kubectl -n test-social-network get rs | grep mention"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deploy -o name | grep mention; echo \"---\"; kubectl -n test-social-network get deploy user-mention-service -o jsonpath=\\'{.spec.template.spec.containers[0].env}\\'; echo; echo \"---RS---\"; kubectl -n test-social-network get rs | grep mention')\n```",
+      "thought": "The ConfigMap lacks the key `required-feature-config` referenced by the pod. Let me confirm the deployment spec and check the other user-mention-service pod.",
+      "prompt_tokens": 10559,
+      "completion_tokens": 489,
+      "timestamp": 1796828456.5052915
+    },
+    {
+      "step": 5,
+      "action": "korrel8r_goals",
+      "arguments": {
+        "query": "k8s:Pod.v1:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"user-mention-service\"}}",
+        "goal_classes": [
+          "k8s:Event.v1",
+          "log:application",
+          "alert:alert"
+        ]
+      },
+      "rendered_action": "```\nkorrel8r_goals(query='k8s:Pod.v1:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"user-mention-service\"}}', goal_classes=['k8s:Event.v1', 'log:application', 'alert:alert'])\n```",
+      "thought": "The root cause is clear: the deployment references a ConfigMap key `required-feature-config` that doesn't exist in the `user-mention-service` ConfigMap. Let me confirm via Korrel8r correlation.",
+      "prompt_tokens": 10900,
+      "completion_tokens": 300,
+      "timestamp": 1796828458.937922
+    },
+    {
+      "step": 6,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"test-social-network\",\"fields\":{\"involvedObject.apiVersion\":\"v1\",\"involvedObject.kind\":\"Pod\",\"involvedObject.name\":\"user-mention-service-665556b44d-8jl8r\",\"involvedObject.namespace\":\"test-social-network\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Event.v1:{\"namespace\":\"test-social-network\",\"fields\":{\"involvedObject.apiVersion\":\"v1\",\"involvedObject.kind\":\"Pod\",\"involvedObject.name\":\"user-mention-service-665556b44d-8jl8r\",\"involvedObject.namespace\":\"test-social-network\"}}')\n```",
+      "thought": "Let me inspect the events for the failing pod to confirm the root cause.",
+      "prompt_tokens": 12052,
+      "completion_tokens": 135,
+      "timestamp": 1796828460.1450078
+    },
+    {
+      "step": 7,
+      "action": "submit",
+      "arguments": {
+        "system_level": "Application",
+        "fault_type": "Misconfiguration"
+      },
+      "rendered_action": "```\nsubmit({'system_level': 'Application', 'fault_type': 'Misconfiguration'})\n```",
+      "thought": "The root cause is confirmed: the `user-mention-service` deployment references a ConfigMap key `required-feature-config` that does not exist in the `user-mention-service` ConfigMap, causing `CreateContainerConfigError`. This is an application-level misconfiguration.",
+      "prompt_tokens": 13422,
+      "completion_tokens": 170,
+      "timestamp": 1796828461.840142
+    }
+  ]
+}

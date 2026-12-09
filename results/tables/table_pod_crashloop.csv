@@ -1,0 +1,2 @@
+model,problem,mode,limit,n,stats_mode,sr_pct,dr_pct,ber_pct,steps_center,steps_spread,queries_center,queries_spread,tokens_center,tokens_spread,agent_time_center,agent_time_spread,mttr_resolved_center,mttr_resolved_spread,cost_center,cost_spread
+nvidia/nemotron-3.5-lightning,social_net_pod_crashloop-mitigation-1,korrel8r,20,5,mean_std,100.0,100.0,0.0,13.4,3.5777087639996634,2.6,1.51657508881031,146320.6,57892.660772329335,121.796,120.44260803386815,105.554,105.43193648036633,0.015045,0.005885320339624684

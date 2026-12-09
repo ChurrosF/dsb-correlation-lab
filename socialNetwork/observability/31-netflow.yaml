@@ -57,7 +57,7 @@ spec:
           env:
             - {name: LOKI_URL, value: "http://loki.observability.svc.cluster.local:3100/loki/api/v1/push"}
             - {name: INTERVAL_SECONDS, value: "10"}
-            - {name: NETFLOW_NAMESPACES, value: "default,loadgen,observability"}
+            - {name: NETFLOW_NAMESPACES, value: "test-social-network,default,loadgen,observability"}
             - {name: NETFLOW_EXCLUDED_PORTS, value: "53"}
             - name: AGENT_IP
               valueFrom:

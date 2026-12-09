@@ -1,0 +1,3 @@
+model,problem,mode,limit,n,stats_mode,sr_pct,dr_pct,ber_pct,steps_center,steps_spread,queries_center,queries_spread,tokens_center,tokens_spread,agent_time_center,agent_time_spread,mttr_resolved_center,mttr_resolved_spread,cost_center,cost_spread
+nvidia/nemotron-3.5-lightning,k8s_target_port-misconfig-mitigation-1,korrel8r,5,4,mean_std,0.0,0.0,100.0,15.0,0.0,3.0,0.816496580927726,190222.0,51183.612709538196,38.8,24.54491529149503,,,0.019529,0.005168176016094395
+nvidia/nemotron-3.5-lightning,k8s_target_port-misconfig-mitigation-1,korrel8r,100,2,mean_std,0.0,0.0,100.0,15.0,0.0,3.0,0.0,789211.5,153400.45221739082,45.56,10.776307345282985,,,0.079734,0.01562847407778508

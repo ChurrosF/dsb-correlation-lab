@@ -1,6 +1,7 @@
 FROM ubuntu:22.04
 RUN apt-get update -y && apt-get install -y git gcc make libssl-dev zlib1g-dev luarocks curl python3 python3-pip && luarocks install luasocket && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
-COPY wrk2 /workspace/wrk2   # contexto de build = raiz do repo: docker build -f ... -t wrk2-local <copia_do_wrk2>
-RUN rm -rf wrk2/deps/luajit && git clone --depth 1 -b v2.1 https://github.com/LuaJIT/LuaJIT.git wrk2/deps/luajit \
- && cd wrk2 && make -j4 && cp wrk /usr/local/bin/wrk
+RUN git clone --depth 1 https://github.com/giltene/wrk2.git /workspace/wrk2 \
+ && rm -rf /workspace/wrk2/deps/luajit \
+ && git clone --depth 1 -b v2.1 https://github.com/LuaJIT/LuaJIT.git /workspace/wrk2/deps/luajit \
+ && cd /workspace/wrk2 && make -j4 && cp wrk /usr/local/bin/wrk

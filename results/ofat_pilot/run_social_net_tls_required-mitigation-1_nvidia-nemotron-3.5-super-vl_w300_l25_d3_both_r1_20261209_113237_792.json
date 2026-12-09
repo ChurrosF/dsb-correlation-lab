@@ -1,0 +1,253 @@
+{
+  "experiment_id": "social_net_tls_required-mitigation-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_113237_792",
+  "timestamp": "2026-12-09T14:34:22.487084Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_tls_required-mitigation-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_tls_required-mitigation-1",
+    "scenario_group": "tls_required",
+    "task_type": "mitigation",
+    "app": "social-network",
+    "target_service": "url-shorten-mongodb",
+    "fault_type": "TLS_REQUIRED",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "BUDGET_EXHAUSTED",
+    "success": false,
+    "aiopslab_eval": {
+      "success": false,
+      "TTM": 47.18694734573364,
+      "steps": 15,
+      "in_tokens": 13017,
+      "out_tokens": 345
+    },
+    "failure_reason": "MAX_STEPS (15 passos atingidos sem submit)"
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow",
+      "trace"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 43.17,
+    "agent_duration_seconds": 61.52,
+    "ttd_seconds": null,
+    "ttrc_seconds": null,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 15,
+    "max_steps": 15,
+    "queries_used": 3,
+    "max_queries": 10,
+    "prompt_tokens": 226807,
+    "completion_tokens": 708,
+    "total_tokens": 227515,
+    "cost_usd": 0.034375,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}', depth=3)\n```",
+      "thought": "",
+      "prompt_tokens": 2417,
+      "completion_tokens": 127,
+      "timestamp": 1796826802.2211277
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "\n",
+      "prompt_tokens": 7235,
+      "completion_tokens": 37,
+      "timestamp": 1796826803.516265
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Pod.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Pod.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "\n\n",
+      "prompt_tokens": 7434,
+      "completion_tokens": 41,
+      "timestamp": 1796826804.2724442
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get pods -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl get pods -n test-social-network')\n```",
+      "thought": "\n",
+      "prompt_tokens": 12361,
+      "completion_tokens": 34,
+      "timestamp": 1796826805.0849636
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get events -n test-social-network --sort-by='.lastTimestamp' | tail -30"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl get events -n test-social-network --sort-by='.lastTimestamp' | tail -30\")\n```",
+      "thought": "\n",
+      "prompt_tokens": 13607,
+      "completion_tokens": 47,
+      "timestamp": 1796826806.0927234
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get deployments -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl get deployments -n test-social-network')\n```",
+      "thought": "\n",
+      "prompt_tokens": 15111,
+      "completion_tokens": 35,
+      "timestamp": 1796826807.3019404
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl describe deployment url-shorten-service -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl describe deployment url-shorten-service -n test-social-network')\n```",
+      "thought": "\n\n",
+      "prompt_tokens": 15812,
+      "completion_tokens": 38,
+      "timestamp": 1796826808.1434555
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl describe deployment url-shorten-mongodb -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl describe deployment url-shorten-mongodb -n test-social-network')\n```",
+      "thought": "\n\n",
+      "prompt_tokens": 17171,
+      "completion_tokens": 39,
+      "timestamp": 1796826808.9800627
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl rollout history deployment url-shorten-service -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl rollout history deployment url-shorten-service -n test-social-network')\n```",
+      "thought": "\n\n",
+      "prompt_tokens": 18814,
+      "completion_tokens": 40,
+      "timestamp": 1796826809.8200047
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl rollout history deployment url-shorten-mongodb -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl rollout history deployment url-shorten-mongodb -n test-social-network')\n```",
+      "thought": "\n",
+      "prompt_tokens": 19014,
+      "completion_tokens": 41,
+      "timestamp": 1796826810.8519206
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl rollout undo deployment url-shorten-service --to-revision=1 -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl rollout undo deployment url-shorten-service --to-revision=1 -n test-social-network')\n```",
+      "thought": "\n\n",
+      "prompt_tokens": 19230,
+      "completion_tokens": 46,
+      "timestamp": 1796826811.7853186
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl rollout undo deployment url-shorten-mongodb --to-revision=7 -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl rollout undo deployment url-shorten-mongodb --to-revision=7 -n test-social-network')\n```",
+      "thought": "\n",
+      "prompt_tokens": 19365,
+      "completion_tokens": 47,
+      "timestamp": 1796826812.7042866
+    },
+    {
+      "step": 13,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl rollout status deployment url-shorten-service -n test-social-network && kubectl rollout status deployment url-shorten-mongodb -n test-social-network"
+      },
+      "rendered_action": "```\nexec_shell('kubectl rollout status deployment url-shorten-service -n test-social-network && kubectl rollout status deployment url-shorten-mongodb -n test-social-network')\n```",
+      "thought": "\n\n",
+      "prompt_tokens": 19502,
+      "completion_tokens": 57,
+      "timestamp": 1796826813.5637095
+    },
+    {
+      "step": 14,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get pods -n test-social-network | grep url-shorten"
+      },
+      "rendered_action": "```\nexec_shell('kubectl get pods -n test-social-network | grep url-shorten')\n```",
+      "thought": "\n\n",
+      "prompt_tokens": 19719,
+      "completion_tokens": 39,
+      "timestamp": 1796826847.1108778
+    },
+    {
+      "step": 15,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get deployments -n test-social-network | grep url-shorten"
+      },
+      "rendered_action": "```\nexec_shell('kubectl get deployments -n test-social-network | grep url-shorten')\n```",
+      "thought": "\n\n",
+      "prompt_tokens": 20015,
+      "completion_tokens": 40,
+      "timestamp": 1796826848.0229685
+    }
+  ]
+}

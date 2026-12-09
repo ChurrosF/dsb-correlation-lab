@@ -6,6 +6,7 @@ PROJECT_DIR="$(cd "$OBS_DIR/.." && pwd)"
 WRK_DIR="$PROJECT_DIR/wrk2/scripts/social-network"
 KORREL8R_PROXY="/api/v1/namespaces/observability/services/http:korrel8r:8080/proxy/api/v1alpha1"
 PROMETHEUS_PROXY="/api/v1/namespaces/observability/services/http:prometheus:9090/proxy"
+APP_NAMESPACE="${APP_NAMESPACE:-test-social-network}"
 LOAD_SECONDS="${LOAD_SECONDS:-900}"
 LOAD_RATE="${LOAD_RATE:-20}"
 LOAD_CONNECTIONS="${LOAD_CONNECTIONS:-10}"
@@ -45,17 +46,18 @@ fetch_alerts() {
 
 firing_alerts() {
   python3 -c '
-import json, sys
+import json, os, sys
 try:
     data = json.load(sys.stdin)
 except Exception:
     data = {}
 wanted = {"PodNotReady", "PodCrashLooping"}
+app_ns = os.environ.get("APP_NAMESPACE", "test-social-network")
 for alert in data.get("data", {}).get("alerts", []):
     labels = alert.get("labels", {})
     if (
         alert.get("state") == "firing"
-        and labels.get("namespace") == "default"
+        and labels.get("namespace") == app_ns
         and labels.get("alertname") in wanted
     ):
         print(labels.get("alertname"), labels.get("pod"), labels.get("severity"))
@@ -70,12 +72,12 @@ cleanup() {
     echo
     echo "Restaurando user-service..."
     if [[ -n "$REVISION_BEFORE" ]]; then
-      kubectl -n default rollout undo deployment/user-service --to-revision="$REVISION_BEFORE" >/dev/null 2>&1
+      kubectl -n "$APP_NAMESPACE" rollout undo deployment/user-service --to-revision="$REVISION_BEFORE" >/dev/null 2>&1
     fi
-    if ! kubectl -n default rollout status deployment/user-service --timeout=180s; then
-      kubectl -n default patch deployment user-service --type=json \
+    if ! kubectl -n "$APP_NAMESPACE" rollout status deployment/user-service --timeout=180s; then
+      kubectl -n "$APP_NAMESPACE" patch deployment user-service --type=json \
         -p='[{"op":"replace","path":"/spec/template/spec/containers/0/command","value":["UserService"]}]' >/dev/null 2>&1 || true
-      kubectl -n default rollout status deployment/user-service --timeout=180s || true
+      kubectl -n "$APP_NAMESPACE" rollout status deployment/user-service --timeout=180s || true
     fi
     FAILURE_ACTIVE=0
   fi
@@ -93,9 +95,9 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-echo "== Estado inicial =="
-kubectl -n default rollout status deployment/user-service --timeout=120s
-REVISION_BEFORE="$(kubectl -n default get deployment user-service \
+echo "== Estado inicial (${APP_NAMESPACE}) =="
+kubectl -n "$APP_NAMESPACE" rollout status deployment/user-service --timeout=120s
+REVISION_BEFORE="$(kubectl -n "$APP_NAMESPACE" get deployment user-service \
   -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}' 2>/dev/null || true)"
 echo "Revisao atual do user-service: ${REVISION_BEFORE:-desconhecida}"
 
@@ -110,10 +112,10 @@ kubectl -n loadgen exec loadgen -- sh -c '
   rm -f /tmp/netflow-experiment-load.pid
   nohup wrk -t"$1" -c"$2" -d"$3"s -R"$4" \
     -s /tmp/social-network/mixed-workload.lua \
-    http://nginx-thrift.default.svc.cluster.local:8080 \
+    "http://nginx-thrift.${5}.svc.cluster.local:8080" \
     >/tmp/netflow-experiment-load.log 2>&1 &
   echo $! >/tmp/netflow-experiment-load.pid
-' _ "$LOAD_THREADS" "$LOAD_CONNECTIONS" "$LOAD_SECONDS" "$LOAD_RATE"
+' _ "$LOAD_THREADS" "$LOAD_CONNECTIONS" "$LOAD_SECONDS" "$LOAD_RATE" "$APP_NAMESPACE"
 LOAD_ACTIVE=1
 sleep 15
 echo "wrk PID: $(kubectl -n loadgen exec loadgen -- cat /tmp/netflow-experiment-load.pid 2>/dev/null || echo '?')"
@@ -121,14 +123,14 @@ kubectl -n loadgen exec loadgen -- sh -c 'tail -n 3 /tmp/netflow-experiment-load
 
 echo
 echo "== Injetando falha no user-service =="
-kubectl -n default patch deployment user-service --type=json \
+kubectl -n "$APP_NAMESPACE" patch deployment user-service --type=json \
   -p='[{"op":"replace","path":"/spec/template/spec/containers/0/command","value":["sh","-c","echo fault-injection; sleep 5; exit 1"]}]'
 FAILURE_ACTIVE=1
 echo "Aguardando alertas PodNotReady/PodCrashLooping (ate ${ALERT_WAIT_SECONDS}s)..."
 ALERT_LINES=""
 deadline=$((SECONDS + ALERT_WAIT_SECONDS))
 while (( SECONDS < deadline )); do
-  ALERT_LINES="$(fetch_alerts | firing_alerts)"
+  ALERT_LINES="$(APP_NAMESPACE="$APP_NAMESPACE" fetch_alerts | APP_NAMESPACE="$APP_NAMESPACE" firing_alerts)"
   if [[ -n "$ALERT_LINES" ]]; then
     break
   fi
@@ -151,16 +153,16 @@ validate() {
   count="$(fetch_objects "$query" 10 | count_objects)"
   printf '%-10s %-8s %s\n' "$domain" "$count" "$query"
 }
-validate "k8s" 'k8s:Pod.v1:{"namespace":"default"}'
-validate "trace" 'trace:span:{resource.k8s.namespace.name="default"}'
-validate "metric" 'metric:metric:{namespace="default",deployment="user-service"}'
-validate "log" 'log:infrastructure:{"namespace":"default"}'
-validate "alert" 'alert:alert:{"namespace":"default"}'
-validate "netflow" 'netflow:network:{SrcK8S_Namespace="default"}'
+validate "k8s" "k8s:Pod.v1:{\"namespace\":\"${APP_NAMESPACE}\"}"
+validate "trace" "trace:span:{resource.k8s.namespace.name=\"${APP_NAMESPACE}\"}"
+validate "metric" "metric:metric:{namespace=\"${APP_NAMESPACE}\",deployment=\"user-service\"}"
+validate "log" "log:infrastructure:{\"namespace\":\"${APP_NAMESPACE}\"}"
+validate "alert" "alert:alert:{\"namespace\":\"${APP_NAMESPACE}\"}"
+validate "netflow" "netflow:network:{SrcK8S_Namespace=\"${APP_NAMESPACE}\"}"
 
 echo
 echo "== Grafo a partir do Deployment user-service (depth 3) =="
-GRAPH_QUERY='k8s:Deployment.v1.apps:{"namespace":"default","name":"user-service"}'
+GRAPH_QUERY="k8s:Deployment.v1.apps:{\"namespace\":\"${APP_NAMESPACE}\",\"name\":\"user-service\"}"
 GRAPH_BODY="$(python3 -c '
 import json, sys
 print(json.dumps({

@@ -1,0 +1,187 @@
+{
+  "experiment_id": "pod_kill_nvidia-nemotron-3.5-lightning_limit5_20261120_131917_744",
+  "timestamp": "2026-11-20T16:21:51.173317Z",
+  "config": {
+    "model": "nvidia/nemotron-3.5-lightning",
+    "korrel8r_object_limit": 5,
+    "max_turns": 10,
+    "max_queries": 10,
+    "max_remediations": 2
+  },
+  "scenario": {
+    "name": "pod_kill",
+    "target_service": "user-service",
+    "fault_type": "POD_CRASHLOOP"
+  },
+  "outcome": {
+    "status": "REMEDIATION_FAILED",
+    "success": false,
+    "failure_reason": "MAX_TURNS (10 turnos atingidos)"
+  },
+  "causal_accuracy": {
+    "component_hit": false,
+    "fault_match": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow",
+      "trace"
+    ],
+    "hallucinated_component": false,
+    "submitted_component": "",
+    "submitted_fault_category": "",
+    "submitted_explanation": ""
+  },
+  "timings": {
+    "ttd_seconds": 122.62,
+    "ttrc_seconds": null,
+    "ttr_seconds": 146.93,
+    "ttrec_seconds": 152.29
+  },
+  "efficiency": {
+    "turns_used": 10,
+    "max_turns": 10,
+    "queries_used": 7,
+    "max_queries": 10,
+    "remediations_used": 1,
+    "max_remediations": 2,
+    "prompt_tokens": 105518,
+    "completion_tokens": 1794,
+    "total_tokens": 107312,
+    "cost_usd": 0.01109,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "turn": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"default\"}",
+        "depth": 2
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 9,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"default\",\"fields\":{\"involvedObject.apiVersion\":\"v1\",\"involvedObject.kind\":\"Pod\",\"involvedObject.name\":\"compose-post-service-5d494c54f-r5fk4\",\"involvedObject.namespace\":\"default\"}}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 8,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 3,
+      "action": "korrel8r_goals",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"default\",\"name\":\"compose-post-service\"}",
+        "goal_classes": [
+          "log:infrastructure",
+          "trace:span",
+          "metric:metric",
+          "alert:alert"
+        ]
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 7,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 4,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "metric:metric:{namespace=\"default\",deployment=\"compose-post-service\"}?namespace=default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 6,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 5,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:infrastructure:{\"namespace\":\"default\",\"labels\":{\"service\":\"compose-post-service\"}}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 5,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 6,
+      "action": "korrel8r_goals",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"default\",\"name\":\"user-service\"}",
+        "goal_classes": [
+          "log:infrastructure",
+          "metric:metric",
+          "trace:span",
+          "alert:alert"
+        ]
+      },
+      "thought": "I'm seeing critical errors in the compose-post-service logs. The service is failing to connect to `user-service` on port 9090. Let me investigate the user-service next.\n",
+      "status": "OK",
+      "remaining_queries": 4,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 7,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"default\",\"pod\":\"user-service-d649fc64d-2ngvn\"}"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 3,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 8,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "pod",
+        "name": "user-service-d649fc64d-2ngvn",
+        "namespace": "default"
+      },
+      "thought": "Now I can see there's a `PodNotReady` alert for `user-service-d649fc64d-2ngvn`. Let me inspect the pod status and events directly.\n",
+      "status": "OK",
+      "remaining_queries": 3,
+      "remaining_remediations": 2
+    },
+    {
+      "turn": 9,
+      "action": "k8s_remediate",
+      "arguments": {
+        "action": "rollout_restart",
+        "target_resource": "user-service",
+        "namespace": "default"
+      },
+      "thought": "I've found the root cause! The `user-service` pod has a crashing container. The command is:\n```\nsh -c echo '[CRITICAL] user-service fault-injection crash'; sleep 5; exit 1\n```\n\nThis is intentionally crashing (fault injection in the test environment), causing the pod to be in `Ready: False` state with 4 restarts. This explains why compose-post-service can't connect to user-service (connection refused on port 9090).\n\nLet me restart the user-service deployment to remediate this:\n",
+      "status": "NOT_RECOVERED",
+      "remaining_queries": 3,
+      "remaining_remediations": 1
+    },
+    {
+      "turn": 10,
+      "action": "k8s_describe_resource",
+      "arguments": {
+        "kind": "pod",
+        "name": "user-service-d649fc64d-2ngvn",
+        "namespace": "default"
+      },
+      "thought": "",
+      "status": "OK",
+      "remaining_queries": 3,
+      "remaining_remediations": 1
+    }
+  ]
+}

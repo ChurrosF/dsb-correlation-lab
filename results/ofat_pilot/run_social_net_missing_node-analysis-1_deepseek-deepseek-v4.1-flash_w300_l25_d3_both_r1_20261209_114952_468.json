@@ -1,0 +1,221 @@
+{
+  "experiment_id": "social_net_missing_node-analysis-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_114952_468",
+  "timestamp": "2026-12-09T14:50:36.982526Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_missing_node-analysis-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_missing_node-analysis-1",
+    "scenario_group": "missing_node",
+    "task_type": "analysis",
+    "app": "social-network",
+    "target_service": "user-service",
+    "fault_type": "MISSING_NODE",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "FAILED",
+    "success": false,
+    "aiopslab_eval": {
+      "system_level_correct": false,
+      "fault_type_correct": false,
+      "success": false,
+      "TTA": 33.58002328872681,
+      "steps": 13,
+      "in_tokens": 7590,
+      "out_tokens": 721
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 10.61,
+    "agent_duration_seconds": 33.9,
+    "ttd_seconds": null,
+    "ttrc_seconds": 33.58,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 13,
+    "max_steps": 15,
+    "queries_used": 0,
+    "max_queries": 10,
+    "prompt_tokens": 108031,
+    "completion_tokens": 4373,
+    "total_tokens": 112404,
+    "cost_usd": 0.023952,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 2608,
+      "completion_tokens": 73,
+      "timestamp": 1796827803.9414358
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40')\n```",
+      "thought": "",
+      "prompt_tokens": 4649,
+      "completion_tokens": 127,
+      "timestamp": 1796827808.2837014
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod user-service-5f64784c6c-npxxb | tail -20; echo \"---NODES---\"; kubectl get nodes; echo \"---ALLOC---\"; kubectl describe node social-network-control-plane | grep -A15 \"Allocated resources\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod user-service-5f64784c6c-npxxb | tail -20; echo \"---NODES---\"; kubectl get nodes; echo \"---ALLOC---\"; kubectl describe node social-network-control-plane | grep -A15 \"Allocated resources\"')\n```",
+      "thought": "",
+      "prompt_tokens": 6233,
+      "completion_tokens": 173,
+      "timestamp": 1796827810.2976415
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy -o json | jq -r '.items[] | \"\\(.metadata.name)\\t\\(.spec.template.spec.nodeSelector // \"none\")\\t\\(.spec.replicas)\"'"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deploy -o json | jq -r \\'.items[] | \"\\\\(.metadata.name)\\\\t\\\\(.spec.template.spec.nodeSelector // \"none\")\\\\t\\\\(.spec.replicas)\"\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 6859,
+      "completion_tokens": 300,
+      "timestamp": 1796827812.8776305
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy -o jsonpath='{range .items[*]}{.metadata.name}{\"  sel=\"}{.spec.template.spec.nodeSelector}{\"  replicas=\"}{.spec.replicas}{\"\\n\"}{end}'"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deploy -o jsonpath=\\'{range .items[*]}{.metadata.name}{\"  sel=\"}{.spec.template.spec.nodeSelector}{\"  replicas=\"}{.spec.replicas}{\"\\\\n\"}{end}\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 7036,
+      "completion_tokens": 104,
+      "timestamp": 1796827814.17967
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy -o custom-columns=NAME:.metadata.name,REPLICAS:.spec.replicas,NODESEL:.spec.template.spec.nodeSelector"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deploy -o custom-columns=NAME:.metadata.name,REPLICAS:.spec.replicas,NODESEL:.spec.template.spec.nodeSelector')\n```",
+      "thought": "",
+      "prompt_tokens": 7219,
+      "completion_tokens": 97,
+      "timestamp": 1796827815.404952
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "for p in user-timeline-service-6dc994c5b4-qmdzq url-shorten-service-858ff78f5f-nkf9t user-memcached-6df64796d7-2mnrt; do echo \"=== $p ===\"; kubectl -n test-social-network describe pod $p | grep -A6 \"Events:\"; done"
+      },
+      "rendered_action": "```\nexec_shell('for p in user-timeline-service-6dc994c5b4-qmdzq url-shorten-service-858ff78f5f-nkf9t user-memcached-6df64796d7-2mnrt; do echo \"=== $p ===\"; kubectl -n test-social-network describe pod $p | grep -A6 \"Events:\"; done')\n```",
+      "thought": "",
+      "prompt_tokens": 7694,
+      "completion_tokens": 707,
+      "timestamp": 1796827819.0441086
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy user-service -o yaml | grep -A30 \"spec:\" | head -60"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deploy user-service -o yaml | grep -A30 \"spec:\" | head -60')\n```",
+      "thought": "",
+      "prompt_tokens": 8400,
+      "completion_tokens": 326,
+      "timestamp": 1796827821.4349709
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get configmap user-service -o yaml"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get configmap user-service -o yaml')\n```",
+      "thought": "",
+      "prompt_tokens": 8901,
+      "completion_tokens": 362,
+      "timestamp": 1796827824.1250417
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pod user-service-79475ff789-hwfs5 -o jsonpath='{.spec.nodeSelector}'; echo; echo \"--- replicasets ---\"; kubectl -n test-social-network get rs -l service=user-service -o custom-columns=NAME:.metadata.name,DESIRED:.spec.replicas,IMAGE:.spec.template.spec.containers[0].image,NODESEL:.spec.template.spec.nodeSelector"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pod user-service-79475ff789-hwfs5 -o jsonpath=\\'{.spec.nodeSelector}\\'; echo; echo \"--- replicasets ---\"; kubectl -n test-social-network get rs -l service=user-service -o custom-columns=NAME:.metadata.name,DESIRED:.spec.replicas,IMAGE:.spec.template.spec.containers[0].image,NODESEL:.spec.template.spec.nodeSelector')\n```",
+      "thought": "",
+      "prompt_tokens": 11484,
+      "completion_tokens": 672,
+      "timestamp": 1796827827.6802642
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy user-service -o jsonpath='{.status}'; echo; echo \"--- rs owners ---\"; kubectl -n test-social-network get rs user-service-5f64784c6c user-service-79475ff789 -o custom-columns=NAME:.metadata.name,REV:.metadata.annotations.deployment\\.kubernetes\\.io/revision,OWNER:.metadata.ownerReferences[0].name"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deploy user-service -o jsonpath=\\'{.status}\\'; echo; echo \"--- rs owners ---\"; kubectl -n test-social-network get rs user-service-5f64784c6c user-service-79475ff789 -o custom-columns=NAME:.metadata.name,REV:.metadata.annotations.deployment\\\\.kubernetes\\\\.io/revision,OWNER:.metadata.ownerReferences[0].name')\n```",
+      "thought": "",
+      "prompt_tokens": 11870,
+      "completion_tokens": 667,
+      "timestamp": 1796827831.338345
+    },
+    {
+      "step": 12,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network rollout history deploy user-service; echo \"--- rev19 vs rev20 diff ---\"; kubectl -n test-social-network get rs user-service-79475ff789 -o jsonpath='{.spec.template.spec.nodeSelector}'; echo \" (rev19)\"; kubectl -n test-social-network get rs user-service-5f64784c6c -o jsonpath='{.spec.template.spec.nodeSelector}'; echo \" (rev20)\""
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network rollout history deploy user-service; echo \"--- rev19 vs rev20 diff ---\"; kubectl -n test-social-network get rs user-service-79475ff789 -o jsonpath=\\'{.spec.template.spec.nodeSelector}\\'; echo \" (rev19)\"; kubectl -n test-social-network get rs user-service-5f64784c6c -o jsonpath=\\'{.spec.template.spec.nodeSelector}\\'; echo \" (rev20)\"')\n```",
+      "thought": "",
+      "prompt_tokens": 12335,
+      "completion_tokens": 448,
+      "timestamp": 1796827834.0795262
+    },
+    {
+      "step": 13,
+      "action": "raw_block",
+      "thought": "The root cause is clear: the `user-service` Deployment (revision 20) has an invalid `nodeSelector` `kubernetes.io/hostname: extra-node` pointing to a non-existent node, causing pods to remain Pending with `FailedScheduling` (node affinity/selector mismatch). The healthy revision 19 had no nodeSelector. This is a Kubernetes deployment configuration fault.\n\n```\nsubmit({\"system_level\": \"Application\", \"fault_type\": \"Misconfiguration\"})\n```",
+      "rendered_action": "```\nsubmit({\"system_level\": \"Application\", \"fault_type\": \"Misconfiguration\"})\n```",
+      "prompt_tokens": 12743,
+      "completion_tokens": 317,
+      "timestamp": 1796827836.6638665
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "experiment_id": "social_net_missing_configmap_key-localization-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_115944_800",
+  "timestamp": "2026-12-09T15:00:09.298962Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_missing_configmap_key-localization-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_missing_configmap_key-localization-1",
+    "scenario_group": "missing_configmap_key",
+    "task_type": "localization",
+    "app": "social-network",
+    "target_service": "user-mention-service",
+    "fault_type": "MISSING_CONFIGMAP_KEY",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "Localization Accuracy": 100.0,
+      "is_subset": true,
+      "success": true,
+      "TTL": 12.970201015472412,
+      "steps": 8,
+      "in_tokens": 8622,
+      "out_tokens": 332
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "trace"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 10.91,
+    "agent_duration_seconds": 13.58,
+    "ttd_seconds": null,
+    "ttrc_seconds": 12.97,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 8,
+    "max_steps": 15,
+    "queries_used": 1,
+    "max_queries": 10,
+    "prompt_tokens": 76803,
+    "completion_tokens": 1252,
+    "total_tokens": 78055,
+    "cost_usd": 0.015803,
+    "token_efficiency_ratio": 0.1281
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 2419,
+      "completion_tokens": 69,
+      "timestamp": 1796828396.9404693
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod user-mention-service-665556b44d-44bx2 | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod user-mention-service-665556b44d-44bx2 | tail -40')\n```",
+      "thought": "",
+      "prompt_tokens": 3923,
+      "completion_tokens": 123,
+      "timestamp": 1796828398.4985528
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get configmap user-mention-service -o yaml; echo \"---\"; kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -30"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get configmap user-mention-service -o yaml; echo \"---\"; kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -30')\n```",
+      "thought": "",
+      "prompt_tokens": 4618,
+      "completion_tokens": 167,
+      "timestamp": 1796828400.2178311
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_goals",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\",\"name\":\"user-mention-service\"}",
+        "goal_classes": [
+          "k8s:Event.v1",
+          "log:application",
+          "alert:alert",
+          "trace:span"
+        ]
+      },
+      "rendered_action": "```\nkorrel8r_goals(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\",\"name\":\"user-mention-service\"}', goal_classes=['k8s:Event.v1', 'log:application', 'alert:alert', 'trace:span'])\n```",
+      "thought": "",
+      "prompt_tokens": 11525,
+      "completion_tokens": 202,
+      "timestamp": 1796828402.1965806
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deployment user-mention-service -o jsonpath='{.spec.template.spec.containers[0].env}'; echo; echo \"---logs---\"; kubectl -n test-social-network logs user-mention-service-58c4d9955c-kb6x4 --tail=20"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deployment user-mention-service -o jsonpath=\\'{.spec.template.spec.containers[0].env}\\'; echo; echo \"---logs---\"; kubectl -n test-social-network logs user-mention-service-58c4d9955c-kb6x4 --tail=20')\n```",
+      "thought": "",
+      "prompt_tokens": 13240,
+      "completion_tokens": 203,
+      "timestamp": 1796828404.2477098
+    },
+    {
+      "step": 6,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods | grep -v Running; echo \"---\"; kubectl -n test-social-network get deploy -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.spec.template.spec.containers[0].env}{\"\\n\"}{end}'"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods | grep -v Running; echo \"---\"; kubectl -n test-social-network get deploy -o jsonpath=\\'{range .items[*]}{.metadata.name}{\"\\\\t\"}{.spec.template.spec.containers[0].env}{\"\\\\n\"}{end}\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 13510,
+      "completion_tokens": 378,
+      "timestamp": 1796828406.4761443
+    },
+    {
+      "step": 7,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods | grep -v Running"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods | grep -v Running')\n```",
+      "thought": "",
+      "prompt_tokens": 13704,
+      "completion_tokens": 59,
+      "timestamp": 1796828407.3936772
+    },
+    {
+      "step": 8,
+      "action": "raw_block",
+      "thought": "```\nsubmit([\"user-mention-service\"])\n```",
+      "rendered_action": "```\nsubmit([\"user-mention-service\"])\n```",
+      "prompt_tokens": 13864,
+      "completion_tokens": 51,
+      "timestamp": 1796828408.6847382
+    }
+  ]
+}

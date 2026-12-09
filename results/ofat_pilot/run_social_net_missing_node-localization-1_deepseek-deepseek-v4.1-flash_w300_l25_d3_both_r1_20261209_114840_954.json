@@ -1,0 +1,212 @@
+{
+  "experiment_id": "social_net_missing_node-localization-1_deepseek-deepseek-v4.1-flash_w300_l25_d3_both_r1_20261209_114840_954",
+  "timestamp": "2026-12-09T14:49:24.392186Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_missing_node-localization-1|deepseek/deepseek-v4.1-flash|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_missing_node-localization-1",
+    "scenario_group": "missing_node",
+    "task_type": "localization",
+    "app": "social-network",
+    "target_service": "user-service",
+    "fault_type": "MISSING_NODE",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "RESOLVED",
+    "success": true,
+    "aiopslab_eval": {
+      "Localization Accuracy": 100.0,
+      "is_subset": true,
+      "success": true,
+      "TTL": 32.27570056915283,
+      "steps": 12,
+      "in_tokens": 9723,
+      "out_tokens": 468
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": true,
+    "evidence_domains": [
+      "alert",
+      "log"
+    ],
+    "submitted_answer": ""
+  },
+  "timings": {
+    "setup_seconds": 10.9,
+    "agent_duration_seconds": 32.53,
+    "ttd_seconds": null,
+    "ttrc_seconds": 32.28,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 12,
+    "max_steps": 15,
+    "queries_used": 2,
+    "max_queries": 10,
+    "prompt_tokens": 112123,
+    "completion_tokens": 3202,
+    "total_tokens": 115325,
+    "cost_usd": 0.023977,
+    "token_efficiency_ratio": 0.0867
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pods -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get pods -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 2419,
+      "completion_tokens": 69,
+      "timestamp": 1796827732.8912404
+    },
+    {
+      "step": 2,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get events --sort-by=.lastTimestamp | tail -40')\n```",
+      "thought": "",
+      "prompt_tokens": 4608,
+      "completion_tokens": 221,
+      "timestamp": 1796827735.604589
+    },
+    {
+      "step": 3,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network describe pod user-service-5f64784c6c-7bp65 | tail -20; echo \"---\"; kubectl -n test-social-network describe pod text-service-cdc986b98-5smsh | tail -15"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network describe pod user-service-5f64784c6c-7bp65 | tail -20; echo \"---\"; kubectl -n test-social-network describe pod text-service-cdc986b98-5smsh | tail -15')\n```",
+      "thought": "",
+      "prompt_tokens": 6264,
+      "completion_tokens": 148,
+      "timestamp": 1796827739.5368972
+    },
+    {
+      "step": 4,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy -o custom-columns='NAME:.metadata.name,REPLICAS:.spec.replicas,READY:.status.readyReplicas,NODESEL:.spec.template.spec.nodeSelector,RES:.spec.template.spec.containers[*].resources.limits'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network get deploy -o custom-columns='NAME:.metadata.name,REPLICAS:.spec.replicas,READY:.status.readyReplicas,NODESEL:.spec.template.spec.nodeSelector,RES:.spec.template.spec.containers[*].resources.limits'\")\n```",
+      "thought": "",
+      "prompt_tokens": 6983,
+      "completion_tokens": 210,
+      "timestamp": 1796827744.0770853
+    },
+    {
+      "step": 5,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy user-service -o yaml | grep -A5 nodeSelector; echo \"===\"; kubectl -n test-social-network get pods -l service=user-service -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl -n test-social-network get deploy user-service -o yaml | grep -A5 nodeSelector; echo \"===\"; kubectl -n test-social-network get pods -l service=user-service -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 7869,
+      "completion_tokens": 219,
+      "timestamp": 1796827746.994831
+    },
+    {
+      "step": 6,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 8237,
+      "completion_tokens": 189,
+      "timestamp": 1796827748.7796772
+    },
+    {
+      "step": 7,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 8434,
+      "completion_tokens": 75,
+      "timestamp": 1796827749.766837
+    },
+    {
+      "step": 8,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get deploy user-service -o yaml | sed -n '1,120p'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network get deploy user-service -o yaml | sed -n '1,120p'\")\n```",
+      "thought": "",
+      "prompt_tokens": 12400,
+      "completion_tokens": 564,
+      "timestamp": 1796827753.5475893
+    },
+    {
+      "step": 9,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get nodes -o wide; echo \"===\"; kubectl -n test-social-network get deploy -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.spec.template.spec.nodeSelector}{\"\\n\"}{end}'"
+      },
+      "rendered_action": "```\nexec_shell('kubectl get nodes -o wide; echo \"===\"; kubectl -n test-social-network get deploy -o jsonpath=\\'{range .items[*]}{.metadata.name}{\"\\\\t\"}{.spec.template.spec.nodeSelector}{\"\\\\n\"}{end}\\'')\n```",
+      "thought": "",
+      "prompt_tokens": 13377,
+      "completion_tokens": 358,
+      "timestamp": 1796827756.3708398
+    },
+    {
+      "step": 10,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl get nodes -o wide"
+      },
+      "rendered_action": "```\nexec_shell('kubectl get nodes -o wide')\n```",
+      "thought": "",
+      "prompt_tokens": 13560,
+      "completion_tokens": 47,
+      "timestamp": 1796827757.5218515
+    },
+    {
+      "step": 11,
+      "action": "exec_shell",
+      "arguments": {
+        "command": "kubectl -n test-social-network get pod user-service-79475ff789-hwfs5 -o jsonpath='{.spec.nodeSelector}'; echo; kubectl -n test-social-network get rs -l service=user-service -o custom-columns='NAME:.metadata.name,DESIRED:.spec.replicas,READY:.status.readyReplicas,IMAGE:.spec.template.spec.containers[*].image,NODESEL:.spec.template.spec.nodeSelector'"
+      },
+      "rendered_action": "```\nexec_shell(\"kubectl -n test-social-network get pod user-service-79475ff789-hwfs5 -o jsonpath='{.spec.nodeSelector}'; echo; kubectl -n test-social-network get rs -l service=user-service -o custom-columns='NAME:.metadata.name,DESIRED:.spec.replicas,READY:.status.readyReplicas,IMAGE:.spec.template.spec.containers[*].image,NODESEL:.spec.template.spec.nodeSelector'\")\n```",
+      "thought": "",
+      "prompt_tokens": 13784,
+      "completion_tokens": 818,
+      "timestamp": 1796827761.9108818
+    },
+    {
+      "step": 12,
+      "action": "raw_block",
+      "thought": "The root cause is clear: the `user-service` Deployment has a `nodeSelector` of `kubernetes.io/hostname: extra-node`, a node that does not exist in the cluster (only `social-network-control-plane` exists). This causes the new ReplicaSet's pod to be stuck in `Pending` with `FailedScheduling: node(s) didn't match Pod's node affinity/selector`.\n\n```\nsubmit([\"user-service\"])\n```",
+      "rendered_action": "```\nsubmit([\"user-service\"])\n```",
+      "prompt_tokens": 14188,
+      "completion_tokens": 284,
+      "timestamp": 1796827764.1328404
+    }
+  ]
+}

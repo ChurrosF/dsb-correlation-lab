@@ -1,0 +1,136 @@
+{
+  "experiment_id": "social_net_tls_required-analysis-1_nvidia-nemotron-3.5-super-vl_w300_l25_d3_both_r1_20261209_113007_725",
+  "timestamp": "2026-12-09T14:31:17.983973Z",
+  "framework": "aiopslab",
+  "config": {
+    "model": "nvidia/nemotron-3.5-super-vl",
+    "agent_mode": "korrel8r",
+    "korrel8r_object_limit": 25,
+    "korrel8r_window_seconds": 300,
+    "korrel8r_depth": 3,
+    "korrel8r_exploration_mode": "both",
+    "max_steps": 15,
+    "max_queries": 10,
+    "app_namespace": "test-social-network",
+    "ofat_factor": "baseline",
+    "repetition": 1,
+    "run_key": "social_net_tls_required-analysis-1|nvidia/nemotron-3.5-super-vl|w300|l25|d3|eboth|rep1"
+  },
+  "problem": {
+    "id": "social_net_tls_required-analysis-1",
+    "scenario_group": "tls_required",
+    "task_type": "analysis",
+    "app": "social-network",
+    "target_service": "url-shorten-mongodb",
+    "fault_type": "TLS_REQUIRED",
+    "source": "custom"
+  },
+  "outcome": {
+    "status": "FAILED",
+    "success": false,
+    "aiopslab_eval": {
+      "system_level_correct": false,
+      "fault_type_correct": true,
+      "success": false,
+      "TTA": 6.823746919631958,
+      "steps": 5,
+      "in_tokens": 11134,
+      "out_tokens": 129
+    },
+    "failure_reason": null
+  },
+  "causal_accuracy": {
+    "detection_hit": null,
+    "component_hit": false,
+    "evidence_domains": [
+      "alert",
+      "k8s",
+      "log",
+      "metric",
+      "netflow",
+      "trace"
+    ],
+    "submitted_answer": "{\"system_level\": \"Operating System\", \"fault_type\": \"Misconfiguration\"}"
+  },
+  "timings": {
+    "setup_seconds": 45.02,
+    "agent_duration_seconds": 25.24,
+    "ttd_seconds": null,
+    "ttrc_seconds": 6.82,
+    "ttm_seconds": null
+  },
+  "efficiency": {
+    "steps_used": 5,
+    "max_steps": 15,
+    "queries_used": 4,
+    "max_queries": 10,
+    "prompt_tokens": 48485,
+    "completion_tokens": 754,
+    "total_tokens": 49239,
+    "cost_usd": 0.00765,
+    "token_efficiency_ratio": 0.0
+  },
+  "trajectory": [
+    {
+      "step": 1,
+      "action": "korrel8r_neighbours",
+      "arguments": {
+        "query": "k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_neighbours(query='k8s:Deployment.v1.apps:{\"namespace\":\"test-social-network\"}', depth=3)\n```",
+      "thought": "",
+      "prompt_tokens": 2694,
+      "completion_tokens": 161,
+      "timestamp": 1796826653.9270284
+    },
+    {
+      "step": 2,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "alert:alert:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='alert:alert:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7542,
+      "completion_tokens": 125,
+      "timestamp": 1796826655.712586
+    },
+    {
+      "step": 3,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "k8s:Event.v1:{\"namespace\":\"test-social-network\"}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='k8s:Event.v1:{\"namespace\":\"test-social-network\"}')\n```",
+      "thought": "",
+      "prompt_tokens": 7741,
+      "completion_tokens": 67,
+      "timestamp": 1796826656.7753837
+    },
+    {
+      "step": 4,
+      "action": "korrel8r_objects",
+      "arguments": {
+        "query": "log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"compose-post-service\"}}"
+      },
+      "rendered_action": "```\nkorrel8r_objects(query='log:application:{\"namespace\":\"test-social-network\",\"labels\":{\"service\":\"compose-post-service\"}}')\n```",
+      "thought": "",
+      "prompt_tokens": 13068,
+      "completion_tokens": 95,
+      "timestamp": 1796826657.8720913
+    },
+    {
+      "step": 5,
+      "action": "submit",
+      "arguments": {
+        "system_level": "Operating System",
+        "fault_type": "Misconfiguration"
+      },
+      "rendered_action": "```\nsubmit({'system_level': 'Operating System', 'fault_type': 'Misconfiguration'})\n```",
+      "thought": "",
+      "prompt_tokens": 17440,
+      "completion_tokens": 306,
+      "timestamp": 1796826659.5723197
+    }
+  ]
+}
