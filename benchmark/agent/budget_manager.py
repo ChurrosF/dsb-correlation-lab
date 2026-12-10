@@ -51,6 +51,14 @@ class BudgetManager:
     def elapsed_seconds(self) -> float:
         return round(time.time() - self.started_at, 2)
 
+    @property
+    def remaining_seconds(self) -> float:
+        return max(0.0, self.timeout_seconds - (time.time() - self.started_at))
+
+    @property
+    def deadline_epoch(self) -> float:
+        return self.started_at + self.timeout_seconds
+
     def is_timed_out(self) -> bool:
         return (time.time() - self.started_at) >= self.timeout_seconds
 

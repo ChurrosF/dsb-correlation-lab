@@ -61,6 +61,50 @@ class OFATParamPoint:
     factor: str  # "baseline" | "window" | "limit" | "depth" | "exploration_mode"
 
 
+def _infra_is_reachable(openrouter_base_url: str) -> Tuple[bool, str]:
+    """Checa (fora de qualquer rodada) se OpenRouter e API do Kubernetes estão acessíveis."""
+    import subprocess
+    import urllib.request
+
+    try:
+        url = f"{openrouter_base_url.rstrip('/')}/models"
+        with urllib.request.urlopen(url, timeout=15) as resp:
+            if resp.status >= 500:
+                return False, f"OpenRouter HTTP {resp.status}"
+    except Exception as exc:  # noqa: BLE001
+        return False, f"OpenRouter inacessível: {exc}"
+    try:
+        res = subprocess.run(
+            ["kubectl", "get", "--raw", "/readyz"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        if res.returncode != 0:
+            return False, f"Kubernetes indisponível: {res.stderr.strip()[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, f"Kubernetes indisponível: {exc}"
+    return True, "ok"
+
+
+def wait_for_infra(openrouter_base_url: str, poll_seconds: int = 60) -> None:
+    """
+    Bloqueia ENTRE rodadas até OpenRouter e cluster responderem. Evita que uma queda de
+    internet/API "queime" o restante da bateria gerando dezenas de API_ERROR em sequência.
+    Não interfere em nenhuma métrica: só é chamado depois que uma rodada terminou.
+    """
+    waited = 0
+    while True:
+        ok, reason = _infra_is_reachable(openrouter_base_url)
+        if ok:
+            if waited:
+                print(f"    [INFRA] Conectividade restabelecida após ~{waited}s. Retomando.")
+            return
+        print(f"    [INFRA] {reason} — aguardando {poll_seconds}s (total aguardado: {waited}s)...")
+        time.sleep(poll_seconds)
+        waited += poll_seconds
+
+
 def generate_ofat_configs(
     windows: Sequence[int] = OFAT_DEFAULT_WINDOWS,
     limits: Sequence[int] = OFAT_DEFAULT_LIMITS,
@@ -379,14 +423,21 @@ def _build_live_orchestrator(results_dir: Optional[Path] = None) -> Any:
                 prob.inject_fault()
                 atexit.register(exit_cleanup_fault, prob=prob)
 
-            if inspect.iscoroutinefunction(prob.start_workload):
-                try:
-                    loop = asyncio.get_running_loop()
-                    loop.create_task(prob.start_workload())
-                except RuntimeError:
-                    asyncio.run(prob.start_workload())
-            else:
-                prob.start_workload()
+            try:
+                if inspect.iscoroutinefunction(prob.start_workload):
+                    try:
+                        loop = asyncio.get_running_loop()
+                        loop.create_task(prob.start_workload())
+                    except RuntimeError:
+                        asyncio.run(prob.start_workload())
+                else:
+                    prob.start_workload()
+            except BaseException:
+                with CriticalSection():
+                    print("Exceção ao iniciar workload. Revertendo falha injetada...")
+                    prob.recover_fault()
+                    atexit.unregister(exit_cleanup_fault)
+                raise
 
             task_desc = prob.get_task_description()
             instructions = prob.get_instructions()
@@ -413,9 +464,9 @@ def _build_live_orchestrator(results_dir: Optional[Path] = None) -> Any:
                         raise ValueError("Invalid submission!")
 
                     action_instr = f"{env_response}\nPlease take the next action"
-            except Exception as exc:
+            except BaseException as exc:
                 with CriticalSection():
-                    print("Exceção durante a sessão. Revertendo falha injetada...")
+                    print("Interrupção/exceção durante a sessão. Revertendo falha injetada...")
                     self.session.problem.recover_fault()
                     atexit.unregister(exit_cleanup_fault)
                 raise exc
@@ -899,6 +950,9 @@ class OrchestratorBridge:
                 all_evals.append(ev)
                 if ev.outcome.status != "API_ERROR":
                     completed_keys.add(rk)
+                elif not dry_run:
+                    # Rodada será refeita no próximo resume; espera a infra voltar antes de seguir
+                    wait_for_infra(self.config.openrouter.base_url)
             except KeyboardInterrupt:
                 print(
                     f"\n[OFAT interrompido pelo usuário após {len(all_evals)} novas execuções "
@@ -908,6 +962,8 @@ class OrchestratorBridge:
             except Exception as exc:
                 failed += 1
                 print(f"\n[AVISO] OFAT {idx}/{total} ({rk}) falhou: {exc}")
+                if not dry_run:
+                    wait_for_infra(self.config.openrouter.base_url)
 
             if idx < total and not dry_run and cooldown_seconds > 0:
                 time.sleep(cooldown_seconds)

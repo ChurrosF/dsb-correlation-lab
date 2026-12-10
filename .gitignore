@@ -17,3 +17,6 @@ build/
 .vscode/
 .vs/
 .DS_Store
+
+# Resultados de experimentos
+results/

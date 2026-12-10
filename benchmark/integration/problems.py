@@ -465,6 +465,9 @@ def _poll_pods_ready(
     return False
 
 
+CLEAN_MONGOD_CONF = "net:\n  tls:\n    mode: disabled\n"
+
+
 def _inject_tls_into_mongod_conf(raw_conf: str) -> str:
     """Adiciona bloco `net.tls.mode: requireTLS` ao conteúdo YAML de `mongod.conf`."""
     if yaml is not None:
@@ -497,18 +500,361 @@ def _inject_tls_into_mongod_conf(raw_conf: str) -> str:
 
 
 def _strip_tls_from_mongod_conf(raw_conf: str) -> str:
-    """Remove bloco `net.tls` do conteúdo YAML de `mongod.conf`."""
+    """Garante `mongod.conf` limpo com TLS desabilitado (`mode: disabled`), sem resíduos de `requireTLS`."""
     if yaml is not None:
         try:
-            parsed = yaml.safe_load(raw_conf) if raw_conf.strip() else {}
-            if isinstance(parsed, dict) and isinstance(parsed.get("net"), dict):
-                parsed["net"].pop("tls", None)
-                if not parsed["net"]:
-                    parsed.pop("net", None)
+            parsed = yaml.safe_load(raw_conf) if (raw_conf or "").strip() else {}
+            if isinstance(parsed, dict):
+                net_cfg = parsed.get("net")
+                if not isinstance(net_cfg, dict):
+                    net_cfg = {}
+                net_cfg["tls"] = {"mode": "disabled"}
+                parsed["net"] = net_cfg
                 return yaml.safe_dump(parsed, sort_keys=False)
         except Exception:
             pass
-    return raw_conf
+    return CLEAN_MONGOD_CONF
+
+
+def _poll_all_deployments_ready(
+    namespace: str,
+    timeout_seconds: float = 90.0,
+    poll_interval: float = 2.0,
+) -> bool:
+    """Aguarda todos os Deployments do namespace estarem disponíveis e sem pods pendentes/waiting."""
+    deadline = time.time() + max(1.0, timeout_seconds)
+    while time.time() < deadline:
+        dep_res = run_kubectl(["-n", namespace, "get", "deployments", "-o", "json"], timeout=15)
+        pod_res = run_kubectl(["-n", namespace, "get", "pods", "-o", "json"], timeout=15)
+        if dep_res.returncode != 0 or pod_res.returncode != 0:
+            time.sleep(poll_interval)
+            continue
+        try:
+            deployments = json.loads(dep_res.stdout).get("items", [])
+            pods = json.loads(pod_res.stdout).get("items", [])
+        except Exception:
+            time.sleep(poll_interval)
+            continue
+
+        deps_ok = bool(deployments) and all(
+            not d.get("spec", {}).get("paused", False)
+            and (d.get("spec", {}).get("replicas", 1) or 1) >= 1
+            and (d.get("status", {}).get("readyReplicas") or 0)
+            >= (d.get("spec", {}).get("replicas", 1) or 1)
+            for d in deployments
+        )
+        active_pods = [
+            p for p in pods if not p.get("metadata", {}).get("deletionTimestamp")
+        ]
+        pods_ok = bool(active_pods) and all(
+            p.get("status", {}).get("phase") == "Running"
+            and bool(p.get("status", {}).get("containerStatuses"))
+            and all(
+                cs.get("ready") and not cs.get("state", {}).get("waiting")
+                for cs in (p.get("status", {}).get("containerStatuses") or [])
+            )
+            for p in active_pods
+        )
+        if deps_ok and pods_ok:
+            return True
+        time.sleep(poll_interval)
+    return False
+
+
+def _remove_mongodb_tls_mount_if_present(namespace: str, deployment_name: str = "url-shorten-mongodb") -> bool:
+    """Remove explicitamente o volume e volumeMount `mongodb-tls` do Deployment, se presentes."""
+    dep_res = run_kubectl(["-n", namespace, "get", "deployment", deployment_name, "-o", "json"], timeout=15)
+    if dep_res.returncode != 0:
+        return False
+    try:
+        dep_obj = json.loads(dep_res.stdout)
+    except Exception:
+        return False
+
+    pod_spec = dep_obj.get("spec", {}).get("template", {}).get("spec", {})
+    volumes = list(pod_spec.get("volumes") or [])
+    containers = list(pod_spec.get("containers") or [])
+    patch_ops: List[Dict[str, Any]] = []
+
+    vol_idx = next((i for i, v in enumerate(volumes) if v.get("name") == "mongodb-tls"), None)
+    if vol_idx is not None:
+        patch_ops.append({"op": "remove", "path": f"/spec/template/spec/volumes/{vol_idx}"})
+
+    if containers:
+        mounts = list(containers[0].get("volumeMounts") or [])
+        mnt_idx = next((i for i, m in enumerate(mounts) if m.get("name") == "mongodb-tls"), None)
+        if mnt_idx is not None:
+            patch_ops.append(
+                {
+                    "op": "remove",
+                    "path": f"/spec/template/spec/containers/0/volumeMounts/{mnt_idx}",
+                }
+            )
+
+    if not patch_ops:
+        return False
+
+    res = run_kubectl(
+        [
+            "-n",
+            namespace,
+            "patch",
+            "deployment",
+            deployment_name,
+            "--type=json",
+            f"-p={json.dumps(patch_ops)}",
+        ],
+        timeout=30,
+    )
+    return res.returncode == 0
+
+
+def sanitize_social_network_namespace(
+    namespace: str,
+    timeout_seconds: float = 90.0,
+) -> List[str]:
+    """
+    Garante estado baseline 100% limpo no namespace do SocialNetwork antes/depois de cada rodada.
+
+    Reverte de forma idempotente tanto falhas injetadas quanto mutações colaterais deixadas
+    por agentes durante tarefas de mitigação (ex.: `rollout pause`, escala alterada, chaves
+    extras em ConfigMaps, `mongodb-tls` residual, `targetPort=9999`, `nodeSelector`, etc.).
+    """
+    actions: List[str] = []
+    restart_targets: List[str] = []
+
+    # 1. Garante todos os Deployments despausados, com replicas=1 e sem mutações de falha conhecidas
+    dep_res = run_kubectl(["-n", namespace, "get", "deployments", "-o", "json"], timeout=15)
+    if dep_res.returncode == 0:
+        try:
+            deployments = json.loads(dep_res.stdout).get("items", [])
+        except Exception:
+            deployments = []
+
+        for dep in deployments:
+            name = dep.get("metadata", {}).get("name", "")
+            if not name:
+                continue
+            spec_obj = dep.get("spec") or {}
+            pod_spec = (spec_obj.get("template") or {}).get("spec") or {}
+            containers = pod_spec.get("containers") or []
+
+            if spec_obj.get("paused"):
+                run_kubectl(["-n", namespace, "rollout", "resume", f"deployment/{name}"], timeout=20)
+                actions.append(f"resumed deployment/{name}")
+
+            if spec_obj.get("replicas") != 1:
+                run_kubectl(
+                    ["-n", namespace, "scale", f"deployment/{name}", "--replicas=1"],
+                    timeout=20,
+                )
+                actions.append(f"scaled deployment/{name} to 1")
+
+            # Remove nodeSelector extra-node (MISSING_NODE)
+            node_sel = pod_spec.get("nodeSelector") or {}
+            if node_sel.get("kubernetes.io/hostname") == "extra-node":
+                run_kubectl(
+                    [
+                        "-n",
+                        namespace,
+                        "patch",
+                        "deployment",
+                        name,
+                        "--type=json",
+                        '-p=[{"op":"remove","path":"/spec/template/spec/nodeSelector"}]',
+                    ],
+                    timeout=20,
+                )
+                actions.append(f"removed extra-node nodeSelector from deployment/{name}")
+
+            if containers:
+                c0 = containers[0]
+                # Remove env USER_MENTION_REQUIRED_KEY (MISSING_CONFIGMAP_KEY)
+                env_list = c0.get("env") or []
+                if any(e.get("name") == "USER_MENTION_REQUIRED_KEY" for e in env_list):
+                    clean_env = [e for e in env_list if e.get("name") != "USER_MENTION_REQUIRED_KEY"]
+                    patch_op: Dict[str, Any] = {
+                        "op": "replace" if clean_env else "remove",
+                        "path": "/spec/template/spec/containers/0/env",
+                    }
+                    if clean_env:
+                        patch_op["value"] = clean_env
+                    run_kubectl(
+                        [
+                            "-n",
+                            namespace,
+                            "patch",
+                            "deployment",
+                            name,
+                            "--type=json",
+                            f"-p={json.dumps([patch_op])}",
+                        ],
+                        timeout=20,
+                    )
+                    actions.append(f"removed USER_MENTION_REQUIRED_KEY from deployment/{name}")
+
+                # Reverte comando de crash injetado (POD_CRASHLOOP)
+                cmd = c0.get("command") or []
+                if any("fault-injection crash" in str(part) for part in cmd) and name == "user-service":
+                    fallback_patch = json.dumps(
+                        [
+                            {
+                                "op": "replace",
+                                "path": "/spec/template/spec/containers/0/command",
+                                "value": ["UserService"],
+                            }
+                        ]
+                    )
+                    run_kubectl(
+                        [
+                            "-n",
+                            namespace,
+                            "patch",
+                            "deployment",
+                            name,
+                            "--type=json",
+                            f"-p={fallback_patch}",
+                        ],
+                        timeout=20,
+                    )
+                    actions.append(f"restored UserService command on deployment/{name}")
+
+    # 2. Higieniza TLS_REQUIRED em url-shorten-mongodb (ConfigMap, Deployment mount, Secret)
+    tls_dirty = False
+    cm_res = run_kubectl(["-n", namespace, "get", "configmap", "url-shorten-mongodb", "-o", "json"], timeout=15)
+    if cm_res.returncode == 0:
+        try:
+            cur_conf = (json.loads(cm_res.stdout).get("data") or {}).get("mongod.conf", "")
+        except Exception:
+            cur_conf = ""
+        low_conf = cur_conf.lower()
+        if (
+            "requiretls" in low_conf
+            or "prefertls" in low_conf
+            or "certificatekeyfile" in low_conf
+            or "mode: disabled" not in low_conf
+        ):
+            clean_conf = _strip_tls_from_mongod_conf(cur_conf)
+            cm_patch = json.dumps({"data": {"mongod.conf": clean_conf}})
+            run_kubectl(
+                [
+                    "-n",
+                    namespace,
+                    "patch",
+                    "configmap",
+                    "url-shorten-mongodb",
+                    "--type=merge",
+                    f"-p={cm_patch}",
+                ],
+                timeout=20,
+            )
+            tls_dirty = True
+            actions.append("restored configmap/url-shorten-mongodb to TLS disabled")
+
+    if _remove_mongodb_tls_mount_if_present(namespace, "url-shorten-mongodb"):
+        tls_dirty = True
+        actions.append("removed mongodb-tls volume/mount from deployment/url-shorten-mongodb")
+
+    sec_check = run_kubectl(["-n", namespace, "get", "secret", "mongodb-tls"], timeout=15)
+    if sec_check.returncode == 0:
+        run_kubectl(["-n", namespace, "delete", "secret", "mongodb-tls", "--ignore-not-found=true"], timeout=20)
+        actions.append("deleted secret/mongodb-tls")
+
+    if tls_dirty:
+        restart_targets.extend(["url-shorten-mongodb", "url-shorten-service"])
+
+    # 3. Higieniza WRONG_TARGET_PORT em service/text-service (targetPort baseline = 9090)
+    svc_res = run_kubectl(["-n", namespace, "get", "service", "text-service", "-o", "json"], timeout=15)
+    if svc_res.returncode == 0:
+        try:
+            ports = json.loads(svc_res.stdout).get("spec", {}).get("ports") or []
+            if ports and ports[0].get("targetPort") != 9090:
+                run_kubectl(
+                    [
+                        "-n",
+                        namespace,
+                        "patch",
+                        "service",
+                        "text-service",
+                        "--type=json",
+                        '-p=[{"op":"replace","path":"/spec/ports/0/targetPort","value":9090}]',
+                    ],
+                    timeout=20,
+                )
+                actions.append(f"restored service/text-service targetPort={ports[0].get('targetPort')}->9090")
+        except Exception:
+            pass
+
+    # 4. Remove chave extra `required-feature-config` de configmap/user-mention-service
+    um_cm_res = run_kubectl(["-n", namespace, "get", "configmap", "user-mention-service", "-o", "json"], timeout=15)
+    if um_cm_res.returncode == 0:
+        try:
+            um_data = json.loads(um_cm_res.stdout).get("data") or {}
+            if "required-feature-config" in um_data:
+                run_kubectl(
+                    [
+                        "-n",
+                        namespace,
+                        "patch",
+                        "configmap",
+                        "user-mention-service",
+                        "--type=json",
+                        '-p=[{"op":"remove","path":"/data/required-feature-config"}]',
+                    ],
+                    timeout=20,
+                )
+                actions.append("removed required-feature-config from configmap/user-mention-service")
+        except Exception:
+            pass
+
+    # 5. Remove NetworkPolicies residuais (`aiopslab-deny-*`)
+    np_res = run_kubectl(["-n", namespace, "get", "networkpolicy", "-o", "json"], timeout=15)
+    if np_res.returncode == 0:
+        try:
+            for item in json.loads(np_res.stdout).get("items", []):
+                np_name = item.get("metadata", {}).get("name", "")
+                if np_name.startswith("aiopslab-deny-"):
+                    run_kubectl(
+                        ["-n", namespace, "delete", "networkpolicy", np_name, "--ignore-not-found=true"],
+                        timeout=20,
+                    )
+                    actions.append(f"deleted networkpolicy/{np_name}")
+        except Exception:
+            pass
+
+    # 6. Remove NetworkChaos residuais (`aiopslab-delay-*`), se CRD existir
+    nc_res = run_kubectl(["-n", namespace, "get", "networkchaos", "-o", "json"], timeout=15)
+    if nc_res.returncode == 0:
+        try:
+            for item in json.loads(nc_res.stdout).get("items", []):
+                nc_name = item.get("metadata", {}).get("name", "")
+                if nc_name.startswith("aiopslab-delay-"):
+                    run_kubectl(
+                        ["-n", namespace, "delete", "networkchaos", nc_name, "--ignore-not-found=true"],
+                        timeout=20,
+                    )
+                    actions.append(f"deleted networkchaos/{nc_name}")
+        except Exception:
+            pass
+
+    # 7. Reinicia url-shorten-mongodb -> url-shorten-service se houve limpeza de TLS
+    if "url-shorten-mongodb" in restart_targets:
+        run_kubectl(["-n", namespace, "rollout", "restart", "deployment/url-shorten-mongodb"], timeout=20)
+        _poll_pods_ready(namespace, ["url-shorten-mongodb"], timeout_seconds=timeout_seconds)
+    if "url-shorten-service" in restart_targets:
+        run_kubectl(["-n", namespace, "rollout", "restart", "deployment/url-shorten-service"], timeout=20)
+        _poll_pods_ready(namespace, ["url-shorten-service"], timeout_seconds=timeout_seconds)
+
+    # 8. Verificação global de saúde de todos os pods/deployments do namespace
+    if not _poll_all_deployments_ready(namespace, timeout_seconds=timeout_seconds):
+        raise RuntimeError(
+            f"Namespace '{namespace}' não atingiu estado limpo/saudável após sanitização "
+            f"(ações aplicadas: {actions})."
+        )
+
+    if actions:
+        print(f"  [CLEANUP/{namespace}] Estado sanitizado: {', '.join(actions)}")
+    return actions
 
 
 def build_custom_aiopslab_problem_class(
@@ -584,6 +930,8 @@ def build_custom_aiopslab_problem_class(
 
         def inject_fault(self) -> None:
             self.app.ensure_ready(target_service=self.target_service, dry_run=False)
+            # Garante baseline 100% limpo ANTES de capturar snapshots ou injetar a nova falha
+            sanitize_social_network_namespace(self.namespace, timeout_seconds=90.0)
             self.revision_before = self._get_deployment_revision(self.target_service)
 
             if spec.fault_type == "POD_CRASHLOOP":
@@ -631,7 +979,7 @@ def build_custom_aiopslab_problem_class(
 
             elif spec.fault_type == "TLS_REQUIRED":
                 _ensure_mongodb_tls_secret(self.namespace)
-                # Salva snapshot do ConfigMap original
+                # Salva snapshot sanitizado do ConfigMap original (nunca preserva requireTLS)
                 cm_res = run_kubectl(
                     ["-n", self.namespace, "get", "configmap", self.target_service, "-o", "json"]
                 )
@@ -639,8 +987,9 @@ def build_custom_aiopslab_problem_class(
                 if cm_res.returncode == 0:
                     cm_obj = json.loads(cm_res.stdout)
                     orig_conf = (cm_obj.get("data") or {}).get("mongod.conf", "")
-                self.original_mongod_conf = orig_conf
-                tls_conf = _inject_tls_into_mongod_conf(orig_conf)
+                clean_orig = _strip_tls_from_mongod_conf(orig_conf)
+                self.original_mongod_conf = clean_orig
+                tls_conf = _inject_tls_into_mongod_conf(clean_orig)
                 cm_patch = json.dumps({"data": {"mongod.conf": tls_conf}})
                 run_kubectl(
                     [
@@ -722,7 +1071,8 @@ def build_custom_aiopslab_problem_class(
                     svc_obj = json.loads(svc_res.stdout)
                     ports = svc_obj.get("spec", {}).get("ports") or []
                     if ports and isinstance(ports[0].get("targetPort"), int):
-                        self.original_target_port = int(ports[0]["targetPort"])
+                        cur_port = int(ports[0]["targetPort"])
+                        self.original_target_port = 9090 if cur_port == 9999 else cur_port
                 port_patch = json.dumps(
                     [{"op": "replace", "path": "/spec/ports/0/targetPort", "value": 9999}]
                 )
@@ -801,7 +1151,9 @@ def build_custom_aiopslab_problem_class(
                     ["-n", self.namespace, "get", "configmap", self.target_service, "-o", "json"]
                 )
                 if cm_res.returncode == 0:
-                    self.original_cm_data = dict(json.loads(cm_res.stdout).get("data") or {})
+                    cm_data = dict(json.loads(cm_res.stdout).get("data") or {})
+                    cm_data.pop("required-feature-config", None)
+                    self.original_cm_data = cm_data
 
                 dep_res = run_kubectl(
                     ["-n", self.namespace, "get", "deployment", self.target_service, "-o", "json"]
@@ -909,19 +1261,8 @@ def build_custom_aiopslab_problem_class(
                 )
 
             elif spec.fault_type == "TLS_REQUIRED":
-                # Restaura ConfigMap original
-                if self.original_mongod_conf is not None:
-                    restored_conf = self.original_mongod_conf
-                else:
-                    cm_res = run_kubectl(
-                        ["-n", self.namespace, "get", "configmap", self.target_service, "-o", "json"]
-                    )
-                    cur_conf = (
-                        (json.loads(cm_res.stdout).get("data") or {}).get("mongod.conf", "")
-                        if cm_res.returncode == 0
-                        else ""
-                    )
-                    restored_conf = _strip_tls_from_mongod_conf(cur_conf)
+                # Restaura ConfigMap limpo (sempre com TLS desabilitado, nunca requireTLS)
+                restored_conf = _strip_tls_from_mongod_conf(self.original_mongod_conf or "")
                 cm_patch = json.dumps({"data": {"mongod.conf": restored_conf}})
                 run_kubectl(
                     [
@@ -934,18 +1275,27 @@ def build_custom_aiopslab_problem_class(
                         f"-p={cm_patch}",
                     ]
                 )
-                if self.revision_before:
-                    run_kubectl(
-                        [
-                            "-n",
-                            self.namespace,
-                            "rollout",
-                            "undo",
-                            f"deployment/{self.target_service}",
-                            f"--to-revision={self.revision_before}",
-                        ],
-                        timeout=60,
-                    )
+                # Remove explicitamente o volume/mount `mongodb-tls` e o Secret
+                run_kubectl(
+                    ["-n", self.namespace, "rollout", "resume", f"deployment/{self.target_service}"],
+                    timeout=20,
+                )
+                run_kubectl(
+                    ["-n", self.namespace, "rollout", "resume", "deployment/url-shorten-service"],
+                    timeout=20,
+                )
+                _remove_mongodb_tls_mount_if_present(self.namespace, self.target_service)
+                run_kubectl(
+                    [
+                        "-n",
+                        self.namespace,
+                        "delete",
+                        "secret",
+                        "mongodb-tls",
+                        "--ignore-not-found=true",
+                    ],
+                    timeout=20,
+                )
                 run_kubectl(
                     ["-n", self.namespace, "rollout", "restart", f"deployment/{self.target_service}"]
                 )
@@ -1065,6 +1415,10 @@ def build_custom_aiopslab_problem_class(
                                 ]
                             )
                 _poll_pods_ready(self.namespace, [self.target_service], timeout_seconds=90.0)
+
+            # Sanitização global pós-rodada: reverte qualquer mutação colateral do agente
+            # (ex.: rollout pause, escala alterada, falhas residuais) e valida todos os pods Ready.
+            sanitize_social_network_namespace(self.namespace, timeout_seconds=90.0)
 
         def _is_service_healthy(self) -> bool:
             if spec.fault_type == "NETWORK_OUTAGE":

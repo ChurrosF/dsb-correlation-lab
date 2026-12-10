@@ -267,8 +267,16 @@ class Korrel8rAIOpsLabAgent:
             llm_resp = self.llm.chat_completion(
                 messages=self.messages,
                 tools=self.tools_schema,
+                deadline_epoch=self.budget.deadline_epoch,
             )
         except Exception as exc:
+            if isinstance(exc, TimeoutError) and self.budget.remaining_seconds <= 1.5:
+                self.budget.started_at = min(
+                    self.budget.started_at,
+                    time.time() - self.budget.timeout_seconds,
+                )
+            if self.budget.is_timed_out():
+                return format_aiopslab_action("submit", {}, task_type=self.task_type)
             self.api_error = str(exc)
             step_record = {
                 "step": self.steps_used,

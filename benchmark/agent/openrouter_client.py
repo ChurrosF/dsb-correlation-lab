@@ -68,7 +68,9 @@ class OpenRouterClient:
         messages: List[Dict[str, Any]],
         tools: List[Dict[str, Any]],
         temperature: float = 0.1,
-        max_retries: int = 4,
+        max_retries: int = 2,
+        request_timeout: float = 35.0,
+        deadline_epoch: Optional[float] = None,
     ) -> LLMResponse:
         if self.dry_run:
             return self._generate_mock_response(tools=tools)
@@ -99,9 +101,18 @@ class OpenRouterClient:
         body: Dict[str, Any] = {}
         last_error: Optional[Exception] = None
         for attempt in range(max_retries + 1):
+            attempt_timeout = float(request_timeout)
+            if deadline_epoch is not None:
+                remaining = deadline_epoch - time.time()
+                if remaining <= 1.0:
+                    raise TimeoutError(
+                        "Tempo limite da sessão atingido antes de nova tentativa no OpenRouter."
+                    )
+                attempt_timeout = min(attempt_timeout, max(1.0, remaining))
+
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
             try:
-                with urllib.request.urlopen(req, timeout=60) as resp:
+                with urllib.request.urlopen(req, timeout=attempt_timeout) as resp:
                     body = json.loads(resp.read().decode("utf-8"))
                 last_error = None
                 break
@@ -109,6 +120,10 @@ class OpenRouterClient:
                 err_body = exc.read().decode("utf-8", errors="replace")
                 if exc.code in RETRYABLE_HTTP_CODES and attempt < max_retries:
                     delay = 2 ** (attempt + 1)
+                    if deadline_epoch is not None and (time.time() + delay) >= deadline_epoch:
+                        raise TimeoutError(
+                            f"Tempo limite da sessão atingido após HTTP {exc.code} no OpenRouter."
+                        ) from exc
                     print(
                         f"    [OpenRouter] HTTP {exc.code} transitório; "
                         f"tentando novamente em {delay}s ({attempt + 1}/{max_retries})..."
@@ -129,6 +144,10 @@ class OpenRouterClient:
                 last_error = exc
                 if attempt < max_retries:
                     delay = 2 ** (attempt + 1)
+                    if deadline_epoch is not None and (time.time() + delay) >= deadline_epoch:
+                        raise TimeoutError(
+                            f"Tempo limite da sessão atingido após timeout/erro no OpenRouter: {exc}"
+                        ) from exc
                     print(
                         f"    [OpenRouter] Erro de rede/conexão ({exc}); "
                         f"tentando novamente em {delay}s ({attempt + 1}/{max_retries})..."
