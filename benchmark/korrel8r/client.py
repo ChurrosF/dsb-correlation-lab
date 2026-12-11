@@ -436,3 +436,84 @@ class Korrel8rClient:
             "cli_command": cli_equiv,
             "reachable_goals": items[: self.max_objects_per_query],
         }
+
+    def domains(self) -> Dict[str, Any]:
+        """Equivalente a: korrel8rcli domains -o json (GET /api/v1alpha1/domains)."""
+        cli_equiv = "korrel8rcli domains -o json"
+        self.executed_commands.append(cli_equiv)
+
+        if self.dry_run:
+            return {
+                "cli_command": cli_equiv,
+                "domains": [
+                    {"name": "k8s", "description": "Kubernetes resources."},
+                    {"name": "alert", "description": "Prometheus/AlertManager alerts."},
+                    {"name": "log", "description": "application, infrastructure, and audit logs."},
+                    {"name": "metric", "description": "Prometheus metrics."},
+                    {"name": "trace", "description": "OpenTelemetry traces."},
+                    {"name": "netflow", "description": "network flow data."},
+                    {"name": "incident", "description": "cluster health incidents."},
+                ],
+            }
+
+        raw = self._http_or_k8s_get("/domains")
+        items = raw if isinstance(raw, list) else [raw]
+        return {
+            "cli_command": cli_equiv,
+            "domains": items,
+        }
+
+    def classes(self, domain: str) -> Dict[str, Any]:
+        """Equivalente a: korrel8rcli list <domain> (GET /api/v1alpha1/domain/<domain>/classes)."""
+        dom = str(domain or "").strip()
+        if not dom:
+            raise ValueError("Informe o nome do domínio (ex: 'k8s', 'log', 'metric', 'trace', 'alert', 'netflow').")
+        cli_equiv = f"korrel8rcli list {dom}"
+        self.executed_commands.append(cli_equiv)
+
+        if self.dry_run:
+            mock_classes = {
+                "k8s": ["Pod.v1", "Deployment.v1.apps", "Service.v1", "ConfigMap.v1", "Event.v1", "Node.v1", "Endpoints.v1"],
+                "log": ["application", "infrastructure", "audit"],
+                "metric": ["metric"],
+                "trace": ["span"],
+                "alert": ["alert"],
+                "netflow": ["network"],
+                "incident": ["incident"],
+            }
+            return {
+                "cli_command": cli_equiv,
+                "domain": dom,
+                "classes": mock_classes.get(dom, []),
+            }
+
+        encoded = urllib.parse.quote(dom, safe="")
+        raw = self._http_or_k8s_get(f"/domain/{encoded}/classes")
+        items = raw if isinstance(raw, list) else [raw]
+        return {
+            "cli_command": cli_equiv,
+            "domain": dom,
+            "classes": items,
+        }
+
+    def help(self, domain: Optional[str] = None) -> Dict[str, Any]:
+        """Equivalente a: korrel8rcli describe [domain] (GET /api/v1alpha1/help[/<domain>])."""
+        dom = str(domain).strip() if domain else ""
+        cli_equiv = f"korrel8rcli describe {dom}".strip()
+        self.executed_commands.append(cli_equiv)
+
+        if self.dry_run:
+            return {
+                "cli_command": cli_equiv,
+                "domain": dom or "all",
+                "documentation": f"[DRY-RUN] Documentação e sintaxe de queries Korrel8r para '{dom or 'all'}'.",
+            }
+
+        path = f"/help/{urllib.parse.quote(dom, safe='')}" if dom else "/help"
+        raw = self._http_or_k8s_get(path)
+        doc = raw.get("documentation", raw) if isinstance(raw, dict) else raw
+        return {
+            "cli_command": cli_equiv,
+            "domain": dom or "all",
+            "documentation": doc,
+        }

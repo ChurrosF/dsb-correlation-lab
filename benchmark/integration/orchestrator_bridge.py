@@ -364,16 +364,34 @@ class DryRunAIOpsLabOrchestrator:
 def attach_korrel8r_actions(
     problem_obj: Any,
     korrel8r_actions: Korrel8rActions,
+    disable_exec_shell: bool = False,
 ) -> None:
     """
-    Injeta as 4 ações do Korrel8r dinamicamente na instância `problem.actions`
+    Injeta as ações do Korrel8r dinamicamente na instância `problem.actions`
     do AIOpsLab (sem modificar o código-fonte instalado do pacote `aiopslab`).
+    Quando `disable_exec_shell=True`, bloqueia `exec_shell` no runtime da ACI.
     """
     actions_target = getattr(problem_obj, "actions", None)
     if actions_target is None:
         return
     for name, method in korrel8r_actions.as_dict().items():
         setattr(actions_target, name, method)
+    if disable_exec_shell:
+        allowed_list = sorted(korrel8r_actions.allowed_actions)
+
+        def _blocked_exec_shell(*args: Any, **kwargs: Any) -> str:
+            return json.dumps(
+                {
+                    "error": (
+                        "exec_shell está desabilitado no modo korrel8r-only. "
+                        "Use exclusivamente as ferramentas do Korrel8r e finalize com submit()."
+                    ),
+                    "allowed_korrel8r_actions": allowed_list,
+                },
+                ensure_ascii=False,
+            )
+
+        setattr(actions_target, "exec_shell", _blocked_exec_shell)
 
 
 def _build_live_orchestrator(results_dir: Optional[Path] = None) -> Any:
@@ -545,6 +563,7 @@ class OrchestratorBridge:
         korrel8r_depth: Optional[int] = None,
         korrel8r_exploration_mode: Optional[str] = None,
         agent_mode: Optional[str] = None,
+        korrel8r_only: Optional[bool] = None,
         max_steps: Optional[int] = None,
         api_key: Optional[str] = None,
         dry_run: bool = False,
@@ -556,6 +575,13 @@ class OrchestratorBridge:
         chosen_problem = problem_id or self.config.aiopslab.default_problem
         chosen_model = model or self.config.openrouter.default_model
         chosen_mode = (agent_mode or self.config.aiopslab.agent_mode).strip().lower()
+        chosen_korrel8r_only = (
+            bool(korrel8r_only)
+            if korrel8r_only is not None
+            else bool(getattr(self.config.aiopslab, "korrel8r_only", False))
+        )
+        if chosen_mode != "korrel8r":
+            chosen_korrel8r_only = False
         chosen_limit = (
             korrel8r_limit
             if korrel8r_limit is not None
@@ -585,7 +611,8 @@ class OrchestratorBridge:
         ms_slug = int((now_t % 1) * 1000)
         safe_model = chosen_model.replace("/", "-").replace(":", "-")
         if chosen_mode == "korrel8r":
-            param_tag = f"w{chosen_window}_l{chosen_limit}_d{chosen_depth}_{chosen_exploration}"
+            only_tag = "_k8ronly" if chosen_korrel8r_only else ""
+            param_tag = f"w{chosen_window}_l{chosen_limit}_d{chosen_depth}_{chosen_exploration}{only_tag}"
         else:
             param_tag = "baseline"
         rep_tag = f"_r{repetition}" if repetition is not None else ""
@@ -610,6 +637,7 @@ class OrchestratorBridge:
             budget=budget,
             exploration_mode=chosen_exploration,
             fixed_depth=chosen_depth,
+            include_discovery_tools=chosen_korrel8r_only,
         )
         llm_client = OpenRouterClient(
             config=self.config.openrouter,
@@ -639,16 +667,30 @@ class OrchestratorBridge:
             agent_mode=chosen_mode,
             problem_id=chosen_problem,
             on_step_callback=_print_step,
+            korrel8r_only=chosen_korrel8r_only,
         )
 
         orch = self._create_orchestrator(chosen_problem, dry_run=dry_run)
-        orch.register_agent(agent, name=f"korrel8r-openrouter-{chosen_mode}")
+        orch.register_agent(
+            agent,
+            name=(
+                "korrel8r-openrouter-korrel8r-only"
+                if chosen_korrel8r_only
+                else f"korrel8r-openrouter-{chosen_mode}"
+            ),
+        )
 
         if verbose:
+            if chosen_korrel8r_only and spec.task_type == "mitigation":
+                print(
+                    "  [AVISO] --korrel8r-only desabilita exec_shell; tarefas de mitigação "
+                    "não conseguem aplicar correções no cluster sem exec_shell."
+                )
             print(
                 f"\n==> [AIOpsLab] Inicializando problema '{chosen_problem}' "
-                f"(ns={app_ns}, modo={chosen_mode}, window={chosen_window}s, "
-                f"limit={chosen_limit}, depth={chosen_depth}, exp={chosen_exploration})..."
+                f"(ns={app_ns}, modo={chosen_mode}{'-only' if chosen_korrel8r_only else ''}, "
+                f"window={chosen_window}s, limit={chosen_limit}, depth={chosen_depth}, "
+                f"exp={chosen_exploration})..."
             )
         setup_t0 = time.time()
         problem_desc, instructions, apis = orch.init_problem(chosen_problem)
@@ -657,15 +699,23 @@ class OrchestratorBridge:
         merged_apis = dict(apis or {})
         if chosen_mode == "korrel8r":
             # Remove ações nativas de observabilidade (que dependem do namespace `observe`)
+            # e, no modo korrel8r-only, remove também `exec_shell`.
+            excluded_native = set(NATIVE_OBSERVABILITY_ACTIONS)
+            if chosen_korrel8r_only:
+                excluded_native.add("exec_shell")
             merged_apis = {
                 sig: desc
                 for sig, desc in merged_apis.items()
-                if sig.split("(", 1)[0].strip() not in NATIVE_OBSERVABILITY_ACTIONS
+                if sig.split("(", 1)[0].strip() not in excluded_native
             }
             session_obj = getattr(orch, "session", None)
             problem_obj = getattr(session_obj, "problem", None)
             if problem_obj is not None:
-                attach_korrel8r_actions(problem_obj, korrel8r_actions)
+                attach_korrel8r_actions(
+                    problem_obj,
+                    korrel8r_actions,
+                    disable_exec_shell=chosen_korrel8r_only,
+                )
             merged_apis.update(
                 get_korrel8r_api_docs(
                     max_objects_per_query=chosen_limit,
@@ -673,6 +723,7 @@ class OrchestratorBridge:
                     window_seconds=chosen_window,
                     fixed_depth=chosen_depth,
                     exploration_mode=chosen_exploration,
+                    include_discovery_tools=chosen_korrel8r_only,
                 )
             )
 
@@ -713,6 +764,7 @@ class OrchestratorBridge:
             korrel8r_window_seconds=chosen_window if chosen_mode == "korrel8r" else None,
             korrel8r_depth=chosen_depth if chosen_mode == "korrel8r" else None,
             korrel8r_exploration_mode=chosen_exploration if chosen_mode == "korrel8r" else None,
+            korrel8r_only=chosen_korrel8r_only,
             max_steps=chosen_max_steps,
             max_queries=budget.max_queries,
             agent=agent,
@@ -740,6 +792,7 @@ class OrchestratorBridge:
         depth: Optional[int] = None,
         exploration_mode: Optional[str] = None,
         agent_mode: Optional[str] = None,
+        korrel8r_only: Optional[bool] = None,
         repetitions: int = 1,
         max_steps: Optional[int] = None,
         api_key: Optional[str] = None,
@@ -775,6 +828,7 @@ class OrchestratorBridge:
                             korrel8r_depth=depth,
                             korrel8r_exploration_mode=exploration_mode,
                             agent_mode=chosen_mode,
+                            korrel8r_only=korrel8r_only,
                             max_steps=max_steps,
                             api_key=api_key,
                             dry_run=dry_run,
@@ -818,6 +872,7 @@ class OrchestratorBridge:
         pilot: bool = False,
         shard_index: Optional[int] = None,
         shard_total: Optional[int] = None,
+        korrel8r_only: Optional[bool] = None,
         verbose: bool = True,
     ) -> List[ExperimentEvaluation]:
         """
@@ -860,15 +915,22 @@ class OrchestratorBridge:
             else set()
         )
 
+        chosen_korrel8r_only = (
+            bool(korrel8r_only)
+            if korrel8r_only is not None
+            else bool(getattr(self.config.aiopslab, "korrel8r_only", False))
+        )
+
         # Ordem agrupada por cenário -> tarefa -> config OFAT -> modelo -> repetição
         full_schedule: List[Tuple[str, OFATParamPoint, str, int, str]] = []
         for pid in problem_ids:
             for pt in param_points:
                 for mdl in chosen_models:
                     for rep in range(1, chosen_reps + 1):
+                        only_suffix = "|k8ronly" if chosen_korrel8r_only else ""
                         rk = (
                             f"{pid}|{mdl}|w{pt.window_seconds}|l{pt.object_limit}|"
-                            f"d{pt.depth}|e{pt.exploration_mode}|rep{rep}"
+                            f"d{pt.depth}|e{pt.exploration_mode}|rep{rep}{only_suffix}"
                         )
                         full_schedule.append((pid, pt, mdl, rep, rk))
 
@@ -896,6 +958,7 @@ class OrchestratorBridge:
         manifest = {
             "pilot": pilot,
             "resume": resume,
+            "korrel8r_only": chosen_korrel8r_only,
             "shard": shard_tag,
             "total_full_schedule_runs": len(full_schedule),
             "models": chosen_models,
@@ -939,6 +1002,7 @@ class OrchestratorBridge:
                     korrel8r_depth=pt.depth,
                     korrel8r_exploration_mode=pt.exploration_mode,
                     agent_mode="korrel8r",
+                    korrel8r_only=chosen_korrel8r_only,
                     max_steps=max_steps,
                     api_key=api_key,
                     dry_run=dry_run,

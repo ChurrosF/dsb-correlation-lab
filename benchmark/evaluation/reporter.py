@@ -59,7 +59,7 @@ class BenchmarkReporter:
             f"RELATÓRIO AIOPSLAB: {ev.experiment_id}",
             "=" * 78,
             f"Modelo (OpenRouter)     : {ev.config.get('model')}",
-            f"Modo / Korrel8r Params  : {ev.config.get('agent_mode')} | limit={ev.config.get('korrel8r_object_limit')} | window={ev.config.get('korrel8r_window_seconds')}s | depth={ev.config.get('korrel8r_depth')} | exp={ev.config.get('korrel8r_exploration_mode')}",
+            f"Modo / Korrel8r Params  : {ev.config.get('agent_mode')}{'-only' if ev.config.get('korrel8r_only') else ''} | limit={ev.config.get('korrel8r_object_limit')} | window={ev.config.get('korrel8r_window_seconds')}s | depth={ev.config.get('korrel8r_depth')} | exp={ev.config.get('korrel8r_exploration_mode')}",
             f"Problema / Tarefa       : {ev.problem.get('id')} ({ev.problem.get('task_type')})",
             "-" * 78,
             "1. DESFECHO (Oráculo AIOpsLab):",
@@ -104,9 +104,12 @@ class BenchmarkReporter:
             win = ev.config.get("korrel8r_window_seconds")
             dep = ev.config.get("korrel8r_depth")
             exp = ev.config.get("korrel8r_exploration_mode") or "--"
+            mode_str = str(ev.config.get("agent_mode", "korrel8r"))
+            if mode_str == "korrel8r" and ev.config.get("korrel8r_only"):
+                mode_str = "korrel8r-only"
             rows.append(
                 f"| `{ev.config.get('model')}` "
-                f"| `{ev.config.get('agent_mode', 'korrel8r')}` "
+                f"| `{mode_str}` "
                 f"| `{ev.config.get('korrel8r_object_limit')}` "
                 f"| `{win if win is not None else '--'}` "
                 f"| `{dep if dep is not None else '--'}` "

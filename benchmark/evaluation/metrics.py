@@ -122,6 +122,7 @@ class BenchmarkEvaluator:
         korrel8r_window_seconds: Optional[int] = None,
         korrel8r_depth: Optional[int] = None,
         korrel8r_exploration_mode: Optional[str] = None,
+        korrel8r_only: bool = False,
         ofat_factor: Optional[str] = None,
         repetition: Optional[int] = None,
         run_key: Optional[str] = None,
@@ -197,6 +198,7 @@ class BenchmarkEvaluator:
         config_meta: Dict[str, Any] = {
             "model": model,
             "agent_mode": agent_mode,
+            "korrel8r_only": bool(korrel8r_only) if agent_mode == "korrel8r" else False,
             "korrel8r_object_limit": korrel8r_object_limit,
             "korrel8r_window_seconds": korrel8r_window_seconds,
             "korrel8r_depth": korrel8r_depth,
@@ -248,7 +250,7 @@ class BenchmarkEvaluator:
             efficiency=EfficiencyMetrics(
                 steps_used=agent.steps_used,
                 max_steps=max_steps,
-                queries_used=agent.korrel8r_queries_used,
+                queries_used=max(agent.korrel8r_queries_used, agent.budget.queries_used),
                 max_queries=max_queries,
                 prompt_tokens=agent.prompt_tokens,
                 completion_tokens=agent.completion_tokens,

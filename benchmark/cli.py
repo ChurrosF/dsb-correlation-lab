@@ -85,6 +85,11 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Método de exploração do Korrel8r: neighbours (vizinhança), goals (objetivo) ou both (ambos)",
     )
+    p_run.add_argument(
+        "--korrel8r-only",
+        action="store_true",
+        help="Desabilita exec_shell e restringe o agente exclusivamente às ferramentas do Korrel8r (incluindo domains/classes/help)",
+    )
     p_run.add_argument("--results-dir", default=None, help="Diretório alternativo para salvar JSONs")
     p_run.add_argument("--max-steps", type=int, default=None, help="Máximo de passos na sessão")
     p_run.add_argument("--api-key", default=None, help="Chave OPENROUTER_API_KEY")
@@ -119,6 +124,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p_mat.add_argument("--window", type=int, default=None, help="Janela deslizante em segundos")
     p_mat.add_argument("--depth", type=int, default=None, help="Profundidade fixa do Korrel8r")
     p_mat.add_argument("--exploration", default=None, help="Modo de exploração (neighbours/goals/both)")
+    p_mat.add_argument(
+        "--korrel8r-only",
+        action="store_true",
+        help="Desabilita exec_shell e restringe o agente exclusivamente às ferramentas do Korrel8r",
+    )
     p_mat.add_argument("--results-dir", default=None, help="Diretório alternativo para salvar JSONs")
     p_mat.add_argument("--repetitions", type=int, default=1, help="Repetições por combinação")
     p_mat.add_argument("--max-steps", type=int, default=None, help="Máximo de passos por sessão")
@@ -188,6 +198,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--no-resume",
         action="store_true",
         help="Desabilita retomada automática e reexecuta todas as combinações",
+    )
+    p_ofat.add_argument(
+        "--korrel8r-only",
+        action="store_true",
+        help="Desabilita exec_shell e restringe o agente exclusivamente às ferramentas do Korrel8r (com todas as opções de descoberta e prioridade de grafo)",
     )
     p_ofat.add_argument("--dry-run", action="store_true", help="Executa em modo simulado")
 
@@ -325,7 +340,13 @@ def main(argv: List[str] | None = None) -> int:
             runs = [
                 r
                 for r in runs
-                if r.get("config", {}).get("agent_mode", "korrel8r") == args.mode
+                if (
+                    "korrel8r-only"
+                    if r.get("config", {}).get("agent_mode", "korrel8r") == "korrel8r"
+                    and r.get("config", {}).get("korrel8r_only")
+                    else r.get("config", {}).get("agent_mode", "korrel8r")
+                )
+                == args.mode
             ]
         if not runs:
             print(f"Nenhum resultado encontrado em {res_dir}")
@@ -358,6 +379,7 @@ def main(argv: List[str] | None = None) -> int:
             korrel8r_depth=args.depth,
             korrel8r_exploration_mode=args.exploration,
             agent_mode=args.mode,
+            korrel8r_only=True if args.korrel8r_only else None,
             max_steps=args.max_steps,
             api_key=args.api_key,
             dry_run=args.dry_run,
@@ -380,6 +402,7 @@ def main(argv: List[str] | None = None) -> int:
             depth=args.depth,
             exploration_mode=args.exploration,
             agent_mode=args.mode,
+            korrel8r_only=True if args.korrel8r_only else None,
             repetitions=args.repetitions,
             max_steps=args.max_steps,
             api_key=args.api_key,
@@ -423,6 +446,7 @@ def main(argv: List[str] | None = None) -> int:
             pilot=args.pilot,
             shard_index=shard_idx,
             shard_total=shard_tot,
+            korrel8r_only=True if args.korrel8r_only else None,
             verbose=True,
         )
         return 0

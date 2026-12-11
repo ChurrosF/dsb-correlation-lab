@@ -57,6 +57,14 @@ def format_aiopslab_action(
         if isinstance(goals, str):
             goals = [goals]
         call = f"korrel8r_list_goals(query={query!r}, goal_classes={list(goals)!r})"
+    elif tool_name == "korrel8r_domains":
+        call = "korrel8r_domains()"
+    elif tool_name == "korrel8r_classes":
+        domain = str(args.get("domain", ""))
+        call = f"korrel8r_classes(domain={domain!r})"
+    elif tool_name == "korrel8r_help":
+        domain = args.get("domain")
+        call = f"korrel8r_help(domain={str(domain)!r})" if domain else "korrel8r_help()"
     elif tool_name == "exec_shell":
         cmd = str(args.get("command", ""))
         call = f"exec_shell({cmd!r})"
@@ -139,6 +147,7 @@ class Korrel8rAIOpsLabAgent:
         agent_mode: str = "korrel8r",
         problem_id: str = "",
         on_step_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
+        korrel8r_only: bool = False,
     ):
         self.llm = llm_client
         self.budget = budget
@@ -150,6 +159,7 @@ class Korrel8rAIOpsLabAgent:
         self.agent_mode = agent_mode
         self.problem_id = problem_id
         self.on_step_callback = on_step_callback
+        self.korrel8r_only = bool(korrel8r_only)
 
         self.problem_desc: str = ""
         self.instructions: str = ""
@@ -195,6 +205,7 @@ class Korrel8rAIOpsLabAgent:
             fixed_depth=self.korrel8r_depth,
             exploration_mode=self.exploration_mode,
             task_type=self.task_type,
+            korrel8r_only=self.korrel8r_only,
         )
         sys_prompt = build_system_prompt(
             problem_desc=self.problem_desc,
@@ -208,11 +219,14 @@ class Korrel8rAIOpsLabAgent:
             window_seconds=self.window_seconds,
             korrel8r_depth=self.korrel8r_depth,
             exploration_mode=self.exploration_mode,
+            korrel8r_only=self.korrel8r_only,
         )
         self.messages = [{"role": "system", "content": sys_prompt}]
 
     def _append_observation(self, observation: str) -> None:
         obs_text = (observation or "").strip()
+        if self.trajectory and obs_text:
+            self.trajectory[-1]["observation_preview"] = obs_text[:1000]
         banner = self.budget.get_status_banner()
         if self._last_tool_call_id is not None:
             content = json.dumps(
@@ -382,5 +396,26 @@ class Korrel8rAIOpsLabAgent:
                 if m_sub:
                     self.submitted_answer = m_sub.group(1).strip()
             return extracted
+
+        if self.agent_mode == "korrel8r" and self.korrel8r_only:
+            ns_query = f'k8s:Deployment.v1.apps:{{"namespace":"{self.app_namespace}"}}'
+            if self.exploration_mode == "goals":
+                return format_aiopslab_action(
+                    "korrel8r_goals",
+                    {
+                        "query": ns_query,
+                        "goal_classes": ["k8s:Pod.v1", "k8s:Event.v1", "log:application", "alert:alert"],
+                    },
+                    task_type=self.task_type,
+                    app_namespace=self.app_namespace,
+                    fixed_depth=self.korrel8r_depth,
+                )
+            return format_aiopslab_action(
+                "korrel8r_neighbours",
+                {"query": ns_query},
+                task_type=self.task_type,
+                app_namespace=self.app_namespace,
+                fixed_depth=self.korrel8r_depth,
+            )
 
         return "```\nexec_shell('kubectl -n " + self.app_namespace + " get pods')\n```"

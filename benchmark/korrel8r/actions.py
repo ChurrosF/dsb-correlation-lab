@@ -15,6 +15,16 @@ KORREL8R_ACTION_NAMES: Tuple[str, ...] = (
     "korrel8r_list_goals",
 )
 
+KORREL8R_DISCOVERY_ACTION_NAMES: Tuple[str, ...] = (
+    "korrel8r_domains",
+    "korrel8r_classes",
+    "korrel8r_help",
+)
+
+ALL_KORREL8R_ACTION_NAMES: Tuple[str, ...] = (
+    KORREL8R_ACTION_NAMES + KORREL8R_DISCOVERY_ACTION_NAMES
+)
+
 VALID_EXPLORATION_MODES: Tuple[str, ...] = ("neighbours", "goals", "both")
 
 EXPLORATION_MODE_ALIASES: Dict[str, str] = {
@@ -88,6 +98,7 @@ class Korrel8rActions:
         budget: BudgetManager,
         exploration_mode: str = "both",
         fixed_depth: Optional[int] = None,
+        include_discovery_tools: bool = False,
     ):
         self.client = client
         self.budget = budget
@@ -97,7 +108,10 @@ class Korrel8rActions:
             if fixed_depth is not None
             else client.fixed_depth
         )
+        self.include_discovery_tools = bool(include_discovery_tools)
         self.allowed_actions = set(EXPLORATION_MODE_ACTIONS[self.exploration_mode])
+        if self.include_discovery_tools:
+            self.allowed_actions.update(KORREL8R_DISCOVERY_ACTION_NAMES)
 
     def _check_allowed(self, action_name: str) -> Optional[str]:
         if action_name not in self.allowed_actions:
@@ -197,12 +211,45 @@ class Korrel8rActions:
         except Exception as exc:
             return json.dumps({"error": str(exc)}, ensure_ascii=False)
 
+    def korrel8r_domains(self) -> str:
+        """List all configured Korrel8r observability domains and their stores."""
+        denied = self._check_allowed("korrel8r_domains")
+        if denied:
+            return denied
+        try:
+            return self._format_output(self.client.domains())
+        except Exception as exc:
+            return json.dumps({"error": str(exc)}, ensure_ascii=False)
+
+    def korrel8r_classes(self, domain: str) -> str:
+        """List all valid Korrel8r classes for a given domain (e.g. k8s, log, metric, trace, alert, netflow)."""
+        denied = self._check_allowed("korrel8r_classes")
+        if denied:
+            return denied
+        try:
+            return self._format_output(self.client.classes(domain=domain))
+        except Exception as exc:
+            return json.dumps({"error": str(exc)}, ensure_ascii=False)
+
+    def korrel8r_help(self, domain: Optional[str] = None) -> str:
+        """Fetch built-in Korrel8r documentation and query syntax for a domain (or all domains)."""
+        denied = self._check_allowed("korrel8r_help")
+        if denied:
+            return denied
+        try:
+            return self._format_output(self.client.help(domain=domain))
+        except Exception as exc:
+            return json.dumps({"error": str(exc)}, ensure_ascii=False)
+
     def as_dict(self) -> Dict[str, Any]:
         full = {
             "korrel8r_neighbours": self.korrel8r_neighbours,
             "korrel8r_goals": self.korrel8r_goals,
             "korrel8r_objects": self.korrel8r_objects,
             "korrel8r_list_goals": self.korrel8r_list_goals,
+            "korrel8r_domains": self.korrel8r_domains,
+            "korrel8r_classes": self.korrel8r_classes,
+            "korrel8r_help": self.korrel8r_help,
         }
         return {k: v for k, v in full.items() if k in self.allowed_actions}
 
@@ -213,10 +260,13 @@ def get_korrel8r_api_docs(
     window_seconds: int = 300,
     fixed_depth: Optional[int] = None,
     exploration_mode: str = "both",
+    include_discovery_tools: bool = False,
 ) -> Dict[str, str]:
     """Retorna descrições no formato `apis` do AIOpsLab filtradas pelo modo de exploração."""
     mode = normalize_exploration_mode(exploration_mode)
     allowed = set(EXPLORATION_MODE_ACTIONS[mode])
+    if include_discovery_tools:
+        allowed.update(KORREL8R_DISCOVERY_ACTION_NAMES)
     docs: Dict[str, str] = {}
 
     if "korrel8r_neighbours" in allowed:
@@ -251,6 +301,21 @@ def get_korrel8r_api_docs(
             "Lista quais classes de observabilidade são alcançáveis a partir da query inicial."
         )
 
+    if "korrel8r_domains" in allowed:
+        docs["korrel8r_domains()"] = (
+            "Lista todos os domínios de observabilidade configurados no Korrel8r e seus stores (k8s, alert, log, metric, trace, netflow)."
+        )
+
+    if "korrel8r_classes" in allowed:
+        docs["korrel8r_classes(domain: str)"] = (
+            "Lista todas as classes válidas de um domínio no Korrel8r (ex: domain='k8s', 'log', 'metric', 'trace', 'alert', 'netflow')."
+        )
+
+    if "korrel8r_help" in allowed:
+        docs["korrel8r_help(domain: str | None = None)"] = (
+            "Retorna a documentação oficial e sintaxe exata de queries do Korrel8r para um domínio específico (ou todos)."
+        )
+
     return docs
 
 
@@ -260,9 +325,12 @@ def _korrel8r_tools_schema(
     window_seconds: int = 300,
     fixed_depth: Optional[int] = None,
     exploration_mode: str = "both",
+    include_discovery_tools: bool = False,
 ) -> List[Dict[str, Any]]:
     mode = normalize_exploration_mode(exploration_mode)
     allowed = set(EXPLORATION_MODE_ACTIONS[mode])
+    if include_discovery_tools:
+        allowed.update(KORREL8R_DISCOVERY_ACTION_NAMES)
     tools: List[Dict[str, Any]] = []
 
     if "korrel8r_neighbours" in allowed:
@@ -377,6 +445,72 @@ def _korrel8r_tools_schema(
                             },
                         },
                         "required": ["query", "goal_classes"],
+                    },
+                },
+            }
+        )
+
+    if "korrel8r_domains" in allowed:
+        tools.append(
+            {
+                "type": "function",
+                "function": {
+                    "name": "korrel8r_domains",
+                    "description": (
+                        "Lista todos os domínios de observabilidade disponíveis no Korrel8r "
+                        "e o status dos seus stores (k8s, alert, log, metric, trace, netflow, incident)."
+                    ),
+                    "parameters": {
+                        "type": "object",
+                        "properties": {},
+                    },
+                },
+            }
+        )
+
+    if "korrel8r_classes" in allowed:
+        tools.append(
+            {
+                "type": "function",
+                "function": {
+                    "name": "korrel8r_classes",
+                    "description": (
+                        "Lista todas as classes válidas dentro de um domínio Korrel8r "
+                        "(ex: 'k8s' para descobrir Deployment, Pod, Service, ConfigMap, Event, Endpoints, Node, NetworkChaos; "
+                        "'log' para application/infrastructure/audit)."
+                    ),
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "domain": {
+                                "type": "string",
+                                "description": "Nome do domínio Korrel8r (ex: 'k8s', 'log', 'metric', 'trace', 'alert', 'netflow').",
+                            }
+                        },
+                        "required": ["domain"],
+                    },
+                },
+            }
+        )
+
+    if "korrel8r_help" in allowed:
+        tools.append(
+            {
+                "type": "function",
+                "function": {
+                    "name": "korrel8r_help",
+                    "description": (
+                        "Retorna documentação embutida e exemplos exatos de sintaxe de queries do Korrel8r "
+                        "para um domínio (útil para confirmar sintaxe JSON/PromQL/TraceQL/LogQL)."
+                    ),
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "domain": {
+                                "type": "string",
+                                "description": "Domínio opcional (ex: 'k8s', 'log', 'metric', 'trace', 'alert', 'netflow'). Omita para ajuda geral.",
+                            }
+                        },
                     },
                 },
             }
@@ -584,10 +718,13 @@ def build_openai_tools_schema(
     fixed_depth: Optional[int] = None,
     exploration_mode: str = "both",
     task_type: str = "mitigation",
+    korrel8r_only: bool = False,
 ) -> List[Dict[str, Any]]:
     """
     Gera a lista de ferramentas OpenAI/OpenRouter combinando as APIs nativas do
     AIOpsLab com as ferramentas do Korrel8r filtradas por `exploration_mode`.
+    Quando `korrel8r_only=True`, remove `exec_shell` e expõe também as ferramentas
+    de descoberta/documentação do Korrel8r (`domains`, `classes`, `help`).
     """
     available_names: set[str] = set()
     for sig in (apis or {}).keys():
@@ -604,12 +741,16 @@ def build_openai_tools_schema(
                 window_seconds=window_seconds,
                 fixed_depth=fixed_depth,
                 exploration_mode=exploration_mode,
+                include_discovery_tools=korrel8r_only,
             )
         )
+        excluded_native = set(NATIVE_OBSERVABILITY_ACTIONS)
+        if korrel8r_only:
+            excluded_native.add("exec_shell")
         filtered_native = (
-            available_names - NATIVE_OBSERVABILITY_ACTIONS
+            available_names - excluded_native
             if available_names
-            else {"exec_shell", "submit"}
+            else ({"submit"} if korrel8r_only else {"exec_shell", "submit"})
         )
         tools.extend(
             _native_aiopslab_tools_schema(

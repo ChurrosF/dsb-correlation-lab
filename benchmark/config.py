@@ -134,6 +134,7 @@ class AIOpsLabConfig:
     helm_chart_path: str = "socialNetwork/helm-chart/socialnetwork"
     observability_namespace: str = "observability"
     agent_mode: str = "korrel8r"  # "korrel8r" | "baseline"
+    korrel8r_only: bool = False  # True => desabilita exec_shell e expõe todas as ações do Korrel8r
     default_problem: str = "social_net_pod_crashloop-mitigation-1"
     stabilization_seconds: int = 10
 
@@ -254,6 +255,9 @@ class BenchmarkConfig:
                         cfg.aiopslab.observability_namespace,
                     ),
                     agent_mode=al.get("agent_mode", cfg.aiopslab.agent_mode),
+                    korrel8r_only=bool(
+                        al.get("korrel8r_only", cfg.aiopslab.korrel8r_only)
+                    ),
                     default_problem=al.get(
                         "default_problem", cfg.aiopslab.default_problem
                     ),

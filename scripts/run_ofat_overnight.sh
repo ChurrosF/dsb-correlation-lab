@@ -19,7 +19,11 @@
 #   TASKS            (padrão: localization,analysis)
 #   COOLDOWN         (padrão: 3)
 #   SHARDS           (padrão: vazio = shard única direta; ex: "1/2 2/2" para fatiar)
+#   KORREL8R_ONLY    (padrão: 0; defina 1 para rodar sem exec_shell, apenas com Korrel8r)
 #   MAX_FAST_CRASHES (padrão: 10)
+#
+# Exemplo (nova bateria limpa 100% Korrel8r, sem exec_shell):
+#   tmux new -d -s ofat_k8ronly 'RESULTS_DIR=results/ofat_korrel8r_only KORREL8R_ONLY=1 bash scripts/run_ofat_overnight.sh'
 set -uo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -34,6 +38,7 @@ RESULTS_DIR="${RESULTS_DIR:-results/ofat_v1}"
 TASKS="${TASKS:-localization,analysis}"
 COOLDOWN="${COOLDOWN:-3}"
 SHARDS="${SHARDS:-}"
+KORREL8R_ONLY="${KORREL8R_ONLY:-0}"
 MAX_FAST_CRASHES="${MAX_FAST_CRASHES:-10}"
 LOG_DIR="${RESULTS_DIR}/logs"
 mkdir -p "${LOG_DIR}"
@@ -81,7 +86,10 @@ run_loop() {
   if [[ -n "${shard}" ]]; then
     label="${shard}"
     manifest="${RESULTS_DIR}/ofat_manifest_shard${shard/\//of}.json"
-    extra_args=(--shard "${shard}")
+    extra_args+=(--shard "${shard}")
+  fi
+  if [[ "${KORREL8R_ONLY}" == "1" || "${KORREL8R_ONLY,,}" == "true" ]]; then
+    extra_args+=(--korrel8r-only)
   fi
 
   local pass=0
@@ -120,7 +128,7 @@ run_loop() {
   done
 }
 
-log "Iniciando bateria OFAT | results=${RESULTS_DIR} | tasks=${TASKS} | cooldown=${COOLDOWN}s | shards=${SHARDS:-única} | log=${LOG_FILE}"
+log "Iniciando bateria OFAT | results=${RESULTS_DIR} | tasks=${TASKS} | cooldown=${COOLDOWN}s | shards=${SHARDS:-única} | korrel8r_only=${KORREL8R_ONLY} | log=${LOG_FILE}"
 
 if [[ -z "${SHARDS}" ]]; then
   run_loop ""

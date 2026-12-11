@@ -88,10 +88,16 @@ def aggregate_runs(
         cfg = r.get("config", {})
         raw_win = cfg.get("korrel8r_window_seconds")
         raw_dep = cfg.get("korrel8r_depth")
+        base_mode = str(cfg.get("agent_mode", "korrel8r"))
+        mode_label = (
+            "korrel8r-only"
+            if base_mode == "korrel8r" and cfg.get("korrel8r_only")
+            else base_mode
+        )
         key: Key = (
             str(cfg.get("model", "?")),
             _extract_problem_name(r),
-            str(cfg.get("agent_mode", "korrel8r")),
+            mode_label,
             int(cfg.get("korrel8r_object_limit", 0)),
             int(raw_win) if raw_win is not None else None,
             int(raw_dep) if raw_dep is not None else None,
